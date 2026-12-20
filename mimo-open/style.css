@@ -138,7 +138,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){
   .pull-arrows i,.more-arrows i{animation:none;opacity:1}
-  .ln>span,.eyebrow,.lede,.actions,.mini,.more,.top,.flap.is-flip,.flap.is-flip::after,.works-ui.is-in,.sheet.is-in .sheet-rows>div,.is-in .bl-t,.is-in .bl::after{animation:none}
+  .ln>span,.eyebrow,.lede,.actions,.mini,.more,.top,.flap.is-flip,.flap.is-flip::after,.works-ui.is-in,.sheet.is-in .sheet-rows>div,.is-in .ch{animation:none}
   .headline .pt::after{animation:none;transform:rotate(-1.2deg)}
 }
 
@@ -149,15 +149,12 @@ html.open .top{padding-bottom:30px;background:linear-gradient(180deg,rgba(14,21,
 .lead,.sec-head{display:flex;flex-direction:column;gap:14px}
 .lead{padding-block:84px 44px;max-width:1080px;margin:0 auto}
 .lead h2,.sec-head h2{margin:0;font-weight:900;font-size:clamp(34px,9.4vw,60px);line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
-/* 큰 제목과 작품 제목: 주황 블록이 지나가면 글자가 드러난다 */
-.bl{display:inline-block;position:relative}
-.bl::after{content:"";position:absolute;inset:.05em -.06em .02em;background:var(--point);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
-.rv:not(.is-in) .bl-t{opacity:0}
-.is-in .bl-t{animation:bl-t .6s both}
-.is-in .bl::after{animation:bl-b .6s cubic-bezier(.7,0,.2,1) both}
-.is-in .bl:nth-of-type(2) .bl-t,.is-in .bl:nth-of-type(2)::after{animation-delay:.12s}
-@keyframes bl-t{0%,49.9%{opacity:0}50%,100%{opacity:1}}
-@keyframes bl-b{0%{transform:scaleX(0);transform-origin:0 50%}50%{transform:scaleX(1);transform-origin:0 50%}50.01%{transform:scaleX(1);transform-origin:100% 50%}100%{transform:scaleX(0);transform-origin:100% 50%}}
+/* 큰 제목과 작품 제목: 글자가 왼쪽부터 하나씩 나온다 */
+.wd{display:inline-block;white-space:nowrap}
+.ch{display:inline-block}
+.rv:not(.is-in) .ch{opacity:0}
+.is-in .ch{animation:ch .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*28ms)}
+@keyframes ch{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
 .lead p,.sec-head p{margin:0;font-size:16px;line-height:1.65;color:var(--dim);max-width:34em}
 .lead .eyebrow,.sec-head .eyebrow{animation:none;color:var(--cream)}   /* 작은 라벨은 크림. 주황은 큰 제목의 낱말에만 */
 .fineprint{margin:14px auto 0;max-width:1080px;font-size:12.5px;line-height:1.6;color:rgba(243,234,211,.55)}
@@ -177,7 +174,7 @@ html.open .top{padding-bottom:30px;background:linear-gradient(180deg,rgba(14,21,
   background:linear-gradient(180deg,rgba(14,21,36,0),rgba(14,21,36,.86) 62%)}
 .works-ui.is-in>*{animation:fadein .34s both}
 .works-ui.is-in>:nth-child(2){animation-delay:.05s}.works-ui.is-in>:nth-child(3){animation-delay:.1s}
-.works-ui.is-in>.works-title{animation:none}   /* 작품 제목은 블록이 연다 */
+.works-ui.is-in>.works-title{animation:none}   /* 작품 제목은 글자가 하나씩 나온다 */
 .works-no{margin:0;font-family:var(--logo);font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--point)}
 .works-no span{color:var(--dim)}
 .works-title{margin:0;font-weight:900;font-size:clamp(32px,9.6vw,54px);line-height:1.08;letter-spacing:-.04em}

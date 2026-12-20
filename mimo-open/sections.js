@@ -105,7 +105,7 @@ function setActive(i) {
   l.el.appendChild(wv);
   $('workNo').textContent = String(i + 1).padStart(2, '0');
   $('workTitle').textContent = w.title;
-  if (!reduce) blocks($('workTitle'));
+  if (!reduce) letters($('workTitle'));
   $('workMeta').textContent = `${w.cat} · ${w.by}`;
   bg.style.backgroundImage = `url(${still(w)})`;
   [...$('workTicks').children].forEach((t, k) => t.classList.toggle('is-on', k === i));
@@ -277,23 +277,28 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }));
 
-/* ───── 큰 제목: 주황 블록이 지나가면 글자가 드러난다. 한 번만 한다 ───── */
-function blocks(h) {                                 // 줄마다 따로 감싼다
-  const lines = [[]];
-  [...h.childNodes].forEach(n => n.nodeName === 'BR' ? lines.push([]) : lines[lines.length - 1].push(n));
+/* ───── 큰 제목: 글자가 왼쪽부터 하나씩 나온다. 한 번만 한다 ───── */
+function letters(h) {                                // 글자마다 감싼다. 낱말은 묶어서 줄이 낱말 가운데서 끊기지 않게 한다
+  const toks = [];                                   // [글자, 감싸던 요소]. 줄바꿈은 '\n', 띄어쓰기는 ' '
+  h.childNodes.forEach(n => {
+    if (n.nodeName === 'BR') toks.push(['\n']);
+    else [...n.textContent].forEach(c => toks.push([/\s/.test(c) ? ' ' : c, n.nodeType === 1 ? n : null]));
+  });
+  h.setAttribute('aria-label', toks.map(t => t[0]).join('').replace(/\s+/g, ' ').trim());   // 읽어 주는 기기에는 한 문장으로
   h.textContent = '';
-  lines.forEach((ns, i) => {
-    if (i) h.appendChild(document.createElement('br'));
-    const b = document.createElement('span'), t = document.createElement('span');
-    b.className = 'bl'; t.className = 'bl-t';
-    ns.forEach(n => t.appendChild(n));
-    b.appendChild(t); h.appendChild(b);
+  let i = 0, word = null, run = null, runOf;
+  toks.forEach(([c, el]) => {
+    if (c === '\n' || c === ' ') { word = null; h.appendChild(c === ' ' ? document.createTextNode(' ') : document.createElement('br')); return; }
+    if (!word) { word = h.appendChild(document.createElement('span')); word.className = 'wd'; runOf = undefined; }
+    if (runOf !== el) { runOf = el; run = el ? word.appendChild(el.cloneNode(false)) : word; }
+    const s = run.appendChild(document.createElement('span'));
+    s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = c;
   });
 }
 if (!reduce) {
   const seenH = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); seenH.unobserve(e.target); }
   }), { threshold: 0.6 });
-  document.querySelectorAll('.lead h2, .sec-head h2').forEach(h => { blocks(h); h.classList.add('rv'); seenH.observe(h); });
+  document.querySelectorAll('.lead h2, .sec-head h2').forEach(h => { letters(h); h.classList.add('rv'); seenH.observe(h); });
 }
 })();
