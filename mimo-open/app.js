@@ -242,8 +242,26 @@ function word() {                          // 지금 컷에 맞는 낱말을 왼
   while (i + 1 < R.cuts.length && R.cuts[i + 1][0] <= t + 0.02) i++;
   if (i === cut) return;
   cut = i;
-  sayL.textContent = i === R.cuts.length - 1 ? LAST_WORD : WORDS[R.cuts[i][1]];
-  sayL.classList.remove('is-in'); void sayL.offsetWidth; sayL.classList.add('is-in');
+  flap(i === R.cuts.length - 1 ? LAST_WORD : WORDS[R.cuts[i][1]], i + 1 < R.cuts.length ? R.cuts[i + 1][0] - R.cuts[i][0] : 9);
+}
+const GLYPHS = '버거옷빵책이야기스토어를';
+let flapT = [];
+function flap(text, stay) {                // 글자판이 넘어가며 낱말이 바뀐다. 컷이 짧으면 넘기는 횟수를 줄인다
+  flapT.forEach(clearTimeout); flapT = [];
+  if (reduce) { sayL.textContent = text; return; }
+  const turns = stay >= 0.9 ? 2 : stay >= 0.45 ? 1 : 0, gap = stay >= 0.9 ? 45 : 26, beat = 64;
+  sayL.textContent = '';
+  [...text].forEach((ch, n) => {
+    const c = document.createElement('i');
+    c.className = 'flap';
+    const put = (g, wait) => {
+      c.textContent = g; c.style.animationDelay = wait + 'ms';
+      c.classList.remove('is-flip'); void c.offsetWidth; c.classList.add('is-flip');
+    };
+    sayL.appendChild(c);
+    put(turns ? GLYPHS[Math.random() * GLYPHS.length | 0] : ch, n * gap);
+    for (let k = 1; k <= turns; k++) flapT.push(setTimeout(() => put(k === turns ? ch : GLYPHS[Math.random() * GLYPHS.length | 0], 0), n * gap + k * beat));
+  });
 }
 function tick() {
   if (video.paused || video.ended) return;

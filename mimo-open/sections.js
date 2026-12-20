@@ -105,6 +105,7 @@ function setActive(i) {
   l.el.appendChild(wv);
   $('workNo').textContent = String(i + 1).padStart(2, '0');
   $('workTitle').textContent = w.title;
+  if (!reduce) blocks($('workTitle'));
   $('workMeta').textContent = `${w.cat} · ${w.by}`;
   bg.style.backgroundImage = `url(${still(w)})`;
   [...$('workTicks').children].forEach((t, k) => t.classList.toggle('is-on', k === i));
@@ -275,4 +276,24 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   e.preventDefault();
   t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }));
+
+/* ───── 큰 제목: 주황 블록이 지나가면 글자가 드러난다. 한 번만 한다 ───── */
+function blocks(h) {                                 // 줄마다 따로 감싼다
+  const lines = [[]];
+  [...h.childNodes].forEach(n => n.nodeName === 'BR' ? lines.push([]) : lines[lines.length - 1].push(n));
+  h.textContent = '';
+  lines.forEach((ns, i) => {
+    if (i) h.appendChild(document.createElement('br'));
+    const b = document.createElement('span'), t = document.createElement('span');
+    b.className = 'bl'; t.className = 'bl-t';
+    ns.forEach(n => t.appendChild(n));
+    b.appendChild(t); h.appendChild(b);
+  });
+}
+if (!reduce) {
+  const seenH = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); seenH.unobserve(e.target); }
+  }), { threshold: 0.6 });
+  document.querySelectorAll('.lead h2, .sec-head h2').forEach(h => { blocks(h); h.classList.add('rv'); seenH.observe(h); });
+}
 })();
