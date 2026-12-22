@@ -21,13 +21,16 @@
   --gut-l:max(20px,env(safe-area-inset-left,0px));
   --gut-r:max(20px,env(safe-area-inset-right,0px));
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}   /* 폰에서 누를 때 번쩍이는 네모를 없앤다 */
 [hidden]{display:none!important}
 html:not(.open),html:not(.open) body{height:100%;overflow:hidden}   /* 셔터를 열기 전에는 한 화면 */
 body{margin:0;background:var(--deep);color:var(--cream);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+/* 네모 대신: 누르는 동안 단추가 살짝 눌린다 */
+.btn,.chip,.pull,.est-tab,.more,.ask-kinds span{transition:scale .12s ease-out}
+.btn:active,.chip:active,.pull:active,.est-tab:active,.more:active,.ask-kinds input:active+span{scale:.96}
 
 .stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--deep);touch-action:none;user-select:none;-webkit-user-select:none}
 
@@ -140,6 +143,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   .pull-arrows i,.more-arrows i{animation:none;opacity:1}
   .ln>span,.eyebrow,.lede,.actions,.mini,.more,.top,.flap.is-flip,.flap.is-flip::after,.works-ui.is-in,.sheet.is-in .sheet-rows>div,.is-in .ch{animation:none}
   .headline .pt::after{animation:none;transform:rotate(-1.2deg)}
+  .btn,.chip,.pull,.est-tab,.more,.ask-kinds span{transition:none}
 }
 
 /* ═════ 첫 화면 아래 ═════ */
