@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MIMO 엠블럼 시안</title>
-<meta name="claude:search" content="MIMO 광고 스튜디오의 엠블럼 로고 시안 세 가지(셔터, 도장, M)를 나란히 비교하는 페이지. 위쪽 단추로 대표색 후보 세 가지를 바꿔 가며 볼 수 있고, 각 시안을 큰 크기, 작은 아이콘 크기, 사이트 머리, 영상 끝 화면, 프로필에 넣은 모습으로 보여 준다. 어두운 네이비 바탕에 크림 글자.">
+<meta name="claude:search" content="MIMO 광고 스튜디오의 글자 로고 시안 네 가지를 나란히 비교하는 페이지. 단발머리 O, 말랑한 풍선 글씨, 네온 간판 손글씨, MIMO와 한글 ㅁㅣㅁㅗ가 넘어가는 글자판을 보여 준다. 위쪽 단추로 대표색 후보를 바꿔 볼 수 있고, 각 시안을 어두운 바탕, 밝은 바탕, 사이트 머리, 영상 끝 화면, 작은 아이콘에 넣은 모습으로 본다.">
 <style>
 @font-face{font-family:Unbounded;src:url(fonts/unbounded-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{
@@ -17,7 +17,7 @@
   --line:rgba(243,234,211,.16);
   --display:Unbounded,"Arial Black",system-ui,sans-serif;
   --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-  /* 배치: 맨 위에 색 고르는 줄이 붙어 다니고, 아래로 시안 셋이 차례로 놓인다. 시안마다 같은 다섯 가지 자리에 넣어 본다 */
+  /* 배치: 맨 위에 색 고르는 줄이 붙어 다니고, 아래로 시안 넷이 차례로 놓인다. 시안마다 같은 다섯 자리에 넣어 본다 */
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--deep);color:var(--cream);font-family:var(--body);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
@@ -26,7 +26,8 @@ header{padding:36px 0 8px}
 .eyebrow{margin:0 0 10px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.2em;color:var(--dim)}
 h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
 header p{margin:12px 0 0;max-width:34em;color:var(--dim);font-size:15.5px}
-svg.em{display:block;color:var(--sig);flex:none}
+svg{display:block}
+.wm{width:100%;height:auto}
 
 /* 색 고르기 */
 .colors{position:sticky;top:0;z-index:5;margin:20px -20px 0;padding:12px 20px;background:rgba(14,21,36,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -38,83 +39,82 @@ svg.em{display:block;color:var(--sig);flex:none}
 .sw:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 
 /* 한눈에 */
-.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
-.glance a{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 8px 16px;border-radius:14px;background:var(--navy);color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+.glance{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+@media (min-width:820px){.glance{grid-template-columns:repeat(4,1fr)}}
+.glance a{--bgc:var(--navy);display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:22px 16px 14px;border-radius:14px;background:var(--navy);color:inherit;text-decoration:none;font-weight:700;font-size:14px;min-height:124px}
 .glance a:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
-.glance svg{width:min(22vw,96px);height:min(22vw,96px)}
+.glance .wm{margin:auto 0}
 
 /* 시안 하나 */
-section{margin-top:56px}
+section{margin-top:56px;scroll-margin-top:76px}
 .head{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 .head h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .head h2 b{font-family:var(--display);font-weight:800;color:var(--sig);margin-right:10px}
 .head p{margin:0;color:var(--dim);font-size:15px;max-width:36em}
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:820px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{position:relative;border-radius:14px;background:var(--navy);min-height:170px;display:grid;place-items:center;padding:30px 14px 16px;overflow:hidden}
+.board{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"dark dark" "light light" "site site" "icons end"}
+@media (min-width:820px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 236px;grid-template-areas:"dark light end" "site icons end"}}
+.tile{--bgc:var(--navy);position:relative;border-radius:14px;background:var(--bgc);color:var(--cream);min-height:170px;display:grid;place-items:center;padding:38px 22px 22px;overflow:hidden}
 .tile>small{position:absolute;left:12px;top:10px;font-size:11.5px;color:var(--dim)}
-.tile.cream{background:var(--cream)}.tile.cream>small{color:rgba(29,42,71,.7)}
-.big svg{width:120px;height:120px}
-.sizes{display:flex;align-items:flex-end;gap:16px}
-.sizes div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:10.5px;color:var(--dim)}
+.t-dark{grid-area:dark}.t-light{grid-area:light}.t-site{grid-area:site}.t-icons{grid-area:icons}.t-end{grid-area:end}
+.t-dark .wm,.t-light .wm{max-width:340px}
+.t-light{--bgc:var(--cream);color:var(--navy)}.t-light>small{color:rgba(29,42,71,.7)}
 /* 사이트 머리 */
-.tile.site{grid-column:span 2;background:linear-gradient(180deg,#141d31,#0E1524);place-items:stretch;padding:38px 14px 18px}
+.t-site{--bgc:#121a2c;place-items:stretch;padding:40px 16px 20px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em}
-.chip{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid rgba(243,234,211,.5);font-size:12.5px;font-weight:700}
-.site p{margin:22px 0 0;font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.bar .wm{width:auto;height:34px}
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;border:1.5px solid rgba(243,234,211,.5);font-size:12.5px;font-weight:700;flex:none}
+.t-site p{margin:22px 0 0;font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.02em}
 /* 영상 끝 화면 */
-.tile.end{grid-row:span 2;padding:0;background:#080c15;min-height:0}
-.end .card{width:100%;aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  background:radial-gradient(60% 34% at 50% 52%,color-mix(in srgb,var(--sig) 20%,transparent),transparent 70%)}
-.end svg{width:34%;height:auto;aspect-ratio:1}
-.end .by{font-family:var(--display);font-weight:700;font-size:9.5px;letter-spacing:.28em;color:var(--sig);margin-top:6px}
-.end .name{font-family:var(--display);font-weight:900;font-size:clamp(22px,6vw,30px);line-height:1}
-.end .sub{font-family:var(--display);font-weight:600;font-size:8.5px;letter-spacing:.3em;color:var(--dim)}
-/* 프로필 */
-.pf{display:flex;align-items:center;gap:12px}
-.pf .ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--deep);border:1.5px solid var(--line)}
-.pf .ring.fill{background:var(--sig)}.pf .ring.fill svg{color:var(--deep)}
-.pf svg{width:42px;height:42px}
+.t-end{--bgc:#080c15;padding:0;min-height:0;align-self:start}
+.card{width:100%;aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:radial-gradient(70% 30% at 50% 50%,color-mix(in srgb,var(--sig) 16%,transparent),transparent 72%)}
+.card .wm{width:76%}
+.card .by{font-family:var(--display);font-weight:700;font-size:9.5px;letter-spacing:.28em;color:var(--sig)}
+.card .sub{font-family:var(--display);font-weight:600;font-size:8.5px;letter-spacing:.3em;color:var(--dim)}
+/* 작은 아이콘 */
+.t-icons{align-content:center;gap:18px}
+.sizes{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:10.5px;color:var(--dim)}
+.pf{display:flex;justify-content:center;gap:12px}
+.ring{--bgc:var(--deep);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--bgc);border:1.5px solid var(--line)}
+.ring.pale{--bgc:var(--cream);color:var(--navy);border-color:transparent}
+.ring svg{width:44px;height:44px}
 .note{margin:12px 0 0;font-size:14px;color:var(--dim);max-width:40em}
 .note b{color:var(--cream)}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
 footer p{margin:0 0 6px;max-width:44em}
+
+/* 시안 안쪽 색 */
+.sig-f{fill:var(--sig)}.sig-s{stroke:var(--sig)}.bg-s{stroke:var(--bgc)}.bg-f{fill:var(--bgc)}
+/* 네온: 어두운 바탕에서만 빛난다 */
+.neon .tube{stroke:var(--sig)}
+.neon .core{stroke:#FFF4DC;opacity:0}
+.tile:not(.t-light) .neon,.glance .neon,.ring:not(.pale) .neon{filter:drop-shadow(0 0 3px var(--sig)) drop-shadow(0 0 12px color-mix(in srgb,var(--sig) 70%,transparent))}
+.tile:not(.t-light) .neon .core,.glance .neon .core,.ring:not(.pale) .neon .core{opacity:.85}
+.ring.pale .neon{filter:none}.ring.pale .neon .core{opacity:0}
+
+/* 움직임: 어두운 바탕 판에서만 */
+.ko{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .live .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.6s infinite}
+  @keyframes blink{0%,91%,100%{transform:none}94.5%{transform:scaleY(.1)}}
+  .live .puff{transform-box:fill-box;transform-origin:50% 100%;animation:puff 3.6s calc(var(--n)*.12s) infinite}
+  @keyframes puff{0%,14%,100%{transform:none}4%{transform:scale(1.05,.92)}9%{transform:scale(.97,1.05) translateY(-3px)}}
+  .live.neon{animation:flick 6s infinite}
+  @keyframes flick{0%,3%,5%,100%{opacity:1}2%,4%{opacity:.45}}
+  .live .la,.live .ko{transform-box:fill-box;transform-origin:50% 50%;animation:la 6.4s calc(var(--n)*.14s) infinite}
+  .live .ko{animation-name:ko}
+  @keyframes la{0%,40%,97%,100%{transform:none;opacity:1}45%,92%{transform:scaleY(.04);opacity:0}}
+  @keyframes ko{0%,45%,92%,100%{transform:scaleY(.04);opacity:0}50%,87%{transform:none;opacity:1}}
+}
 </style>
 </head>
 <body>
-<!-- 시안 그림. 색은 글자색(currentColor)을 따른다 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <path id="arcT" d="M20.5 60A39.5 39.5 0 0 1 99.5 60"/>
-    <path id="arcB" d="M14 60A46 46 0 0 0 106 60"/>
-  </defs>
-  <!-- A 셔터: 반쯤 올라간 셔터. 위는 셔터 살, 아래는 열린 틈 -->
-  <symbol id="emA" viewBox="0 0 120 120">
-    <path fill="currentColor" fill-rule="evenodd" d="M34 8H86A26 26 0 0 1 112 34V102A10 10 0 0 1 102 112H90V85A5 5 0 0 0 85 80H35A5 5 0 0 0 30 85V112H18A10 10 0 0 1 8 102V34A26 26 0 0 1 34 8Z
-      M33 32H87A3 3 0 0 1 87 38H33A3 3 0 0 1 33 32Z M33 45H87A3 3 0 0 1 87 51H33A3 3 0 0 1 33 45Z M33 58H87A3 3 0 0 1 87 64H33A3 3 0 0 1 33 58Z"/>
-  </symbol>
-  <!-- B 도장: 견적서의 둥근 도장을 다듬은 것 -->
-  <symbol id="emB" viewBox="0 0 120 120">
-    <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="5"/>
-    <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1.6"/>
-    <g fill="currentColor" font-family="Unbounded,Arial Black,sans-serif" text-anchor="middle">
-      <text font-weight="700" font-size="8.4" letter-spacing="2.4"><textPath href="#arcT" startOffset="50%">MADE BY</textPath></text>
-      <text font-weight="700" font-size="8.4" letter-spacing="2.4"><textPath href="#arcB" startOffset="50%">AD STUDIO</textPath></text>
-      <text x="60" y="65.4" font-weight="900" font-size="15" transform="rotate(-9 60 60)">MIMO</text>
-    </g>
-  </symbol>
-  <!-- C M: 위로 올라가는 화살표 두 개가 M이 된다 -->
-  <symbol id="emC" viewBox="0 0 120 120">
-    <path d="M22 93L42 31L60 75L78 31L98 93" fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
-  </symbol>
-</svg>
-
 <div class="wrap">
   <header>
-    <p class="eyebrow">MIMO · EMBLEM DRAFTS</p>
-    <h1>엠블럼 시안 세 가지</h1>
-    <p>같은 다섯 자리에 넣어 봤어요. 위쪽 단추로 대표색 후보를 바꿔 가며 보세요.</p>
+    <p class="eyebrow">MIMO · LOGO DRAFTS · 2</p>
+    <h1>글자 로고 시안 네 가지</h1>
+    <p>MIMO 글자 자체를 로고로 만들었어요. 위쪽 단추로 대표색 후보를 바꿔 가며 보세요.</p>
   </header>
 
   <div class="colors" role="group" aria-label="대표색 후보">
@@ -122,68 +122,116 @@ footer p{margin:0 0 6px;max-width:44em}
       <span>대표색</span>
       <button class="sw" type="button" aria-pressed="true" data-c="#E77B2F" style="--c:#E77B2F"><i></i>지금 주황</button>
       <button class="sw" type="button" aria-pressed="false" data-c="#FF6A1F" style="--c:#FF6A1F"><i></i>선명한 주황</button>
-      <button class="sw" type="button" aria-pressed="false" data-c="#FFB52E" style="--c:#FFB52E"><i></i>호박빛 노랑</button>
+      <button class="sw" type="button" aria-pressed="false" data-c="#EDB24A" style="--c:#EDB24A"><i></i>재킷 단추 금색</button>
     </div>
   </div>
 
-  <nav class="glance" aria-label="시안 한눈에 보기">
-    <a href="#a"><svg class="em"><use href="#emA"/></svg>A 셔터</a>
-    <a href="#b"><svg class="em"><use href="#emB"/></svg>B 도장</a>
-    <a href="#c"><svg class="em"><use href="#emC"/></svg>C 엠</a>
-  </nav>
-
+  <nav class="glance" id="glance" aria-label="시안 한눈에 보기"></nav>
   <div id="boards"></div>
 
   <footer>
-    <p>세 시안 모두 코드로 그린 초안이에요. 고른 뒤에 선 굵기와 비율을 다듬습니다.</p>
+    <p>네 시안 모두 코드로 그린 초안이에요. 고른 뒤에 굵기와 비율을 다듬습니다.</p>
     <p>영상 끝 화면과 사이트 머리는 넣었을 때의 모습을 보기 위한 그림이고, 실제 사이트와 영상에는 아직 넣지 않았어요.</p>
+    <p>1차 시안(셔터, 도장, 엠)은 내렸어요.</p>
   </footer>
 </div>
 
-<template id="board">
-  <section>
-    <div class="head"><h2><b></b><span></span></h2><p></p></div>
-    <div class="board">
-      <div class="tile big"><small>어두운 바탕</small><svg class="em"><use/></svg></div>
-      <div class="tile big cream"><small>밝은 바탕</small><svg class="em"><use/></svg></div>
-      <div class="tile end"><div class="card"><svg class="em"><use/></svg><span class="by">MADE BY</span><span class="name">MIMO</span><span class="sub">AD STUDIO</span></div></div>
-      <div class="tile"><small>작은 크기</small><div class="sizes">
-        <div><svg class="em" width="64" height="64"><use/></svg>64</div>
-        <div><svg class="em" width="32" height="32"><use/></svg>32</div>
-        <div><svg class="em" width="20" height="20"><use/></svg>20</div>
-        <div><svg class="em" width="16" height="16"><use/></svg>16</div>
-      </div></div>
-      <div class="tile site"><small>사이트 머리</small>
-        <div><div class="bar"><span class="logo"><svg class="em" width="28" height="28"><use/></svg>MIMO</span><span class="chip">소리 끄기</span></div>
-        <p>문을 열면,<br>광고가 시작됩니다.</p></div>
-      </div>
-      <div class="tile"><small>프로필</small><div class="pf"><span class="ring"><svg class="em"><use/></svg></span><span class="ring fill"><svg class="em"><use/></svg></span></div></div>
-    </div>
-    <p class="note"></p>
-  </section>
-</template>
-
 <script>
-// 시안 셋을 같은 판에 찍어 낸다
+// ── 시안 그림. 글자색은 currentColor, 대표색은 .sig-*, 바탕색은 .bg-* ──
+const NAVY = '#1D2A47';
+
+// A. 단발머리 O: O 자리에 미모의 단발머리와 얼굴
+const HEAD = `
+  <ellipse cx="344" cy="88" rx="35" ry="39" fill="#FBE2CE"/>
+  <path class="sig-f" d="M344 22C380 22 400 50 400 86C400 102 402 112 412 122C400 130 384 130 372 122C376 110 376 96 374 84C372 68 360 54 344 46C328 54 316 68 314 84C312 96 312 110 316 122C304 130 288 130 276 122C286 112 288 102 288 86C288 50 308 22 344 22Z"/>
+  <g class="eyes"><circle cx="330.5" cy="92" r="6" fill="${NAVY}"/><circle cx="357.5" cy="92" r="6" fill="${NAVY}"/>
+    <circle cx="332.4" cy="90" r="1.9" fill="#fff"/><circle cx="359.4" cy="90" r="1.9" fill="#fff"/></g>
+  <path d="M336 105.5q8 7 16 0" fill="none" stroke="${NAVY}" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="321" cy="103" r="5" fill="#F29C86" opacity=".6"/><circle cx="367" cy="103" r="5" fill="#F29C86" opacity=".6"/>`;
+const wmA = { vb: '8 8 414 138', in: `
+  <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 118V42l38 50 38-50v76"/><path d="M142 42v76"/><path d="M182 118V42l38 50 38-50v76"/></g>
+  <g transform="translate(0 2)">${HEAD}</g>` };
+const icA = { vb: '268 0 152 152', in: HEAD };
+
+// B. 말랑 mimo: 풍선처럼 부푼 글자가 서로 기대어 있다
+const puff = (d, n, extra = '') => `<g class="puff" style="--n:${n}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path class="bg-s" stroke-width="50" d="${d}"/><path class="sig-s" stroke-width="40" d="${d}"/>${extra}</g>`;
+const shine = d => `<path d="${d}" stroke="#FFF6E0" stroke-width="5" opacity=".55"/>`;
+const mPath = x => `M${x} 128V92a26 26 0 0 1 52 0v36M${x + 52} 92a26 26 0 0 1 52 0v36`;
+const mShine = x => shine(`M${x - 7.8} 79.7A36 36 0 0 1 ${x + 10.8} 59.4`) + shine(`M${x + 46} 76A36 36 0 0 1 ${x + 62.8} 59.4`);
+const wmB = { vb: '8 0 444 156', in:
+  puff(mPath(40), 0, mShine(40)) +
+  puff('M180 128V72', 1, shine('M171 76v22') + `<circle class="bg-f" cx="180" cy="28" r="24" stroke="none"/><circle cx="180" cy="28" r="19" fill="currentColor" stroke="none"/>`) +
+  puff(mPath(216), 2, mShine(216)) +
+  puff('M356 97a31 31 0 1 0 62 0a31 31 0 1 0 -62 0', 3, shine('M348.5 83A41 41 0 0 1 369.7 59.8')) };
+const icB = { vb: '14 26 156 156', in: puff(mPath(40), 0, mShine(40)) };
+
+// C. 네온 간판: 한 줄로 이어 쓴 mimo
+const hump = a => `L${a} 94C${a} 78 ${a + 8} 70 ${a + 18} 70C${a + 28} 70 ${a + 36} 78 ${a + 36} 94`;
+const scriptM = a => `L${a} 130${hump(a)}L${a + 36} 130${hump(a + 36)}L${a + 72} 114C${a + 72} 126 ${a + 78} 130 ${a + 86} 130`;
+const SCRIPT = `M18 110C28 110 40 96 44 72${scriptM(44)}C142 130 150 112 154 76L154 114C154 126 160 130 168 130C180 130 188 112 192 72${scriptM(192)}C294 130 302 96 330 72C308 66 298 88 298 102C298 120 310 130 324 130C340 130 352 116 352 100C352 84 344 72 330 72C340 82 362 86 384 70`;
+const neon = (d, dot, sw) => `<g transform="translate(23 0) skewX(-10)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path class="tube" stroke-width="${sw}" d="${d}"/><path class="core" stroke-width="${sw * .3}" d="${d}"/>${dot}</g>`;
+const wmC = { vb: '10 22 400 146', cls: 'neon', in:
+  neon(SCRIPT, `<circle class="sig-f" cx="156" cy="48" r="6.5" stroke="none"/>`, 9) +
+  `<g fill="none" stroke-linecap="round"><path class="tube" stroke-width="5" d="M70 154C150 166 280 164 360 146"/></g>` };
+const icC = { vb: '6 34 150 150', cls: 'neon', in: neon(`M18 110C28 110 40 96 44 72${scriptM(44)}C142 130 150 118 156 104`, '', 11) };
+
+// D. 미모 ↔ MIMO: M I M O 와 ㅁ ㅣ ㅁ ㅗ 가 글자마다 짝이 된다
+const colD = (cx, n, la, ko, same) => same
+  ? `<g>${la}</g>`
+  : `<g class="la" style="--n:${n}">${la}</g><g class="ko sig-s" style="--n:${n}">${ko}</g>`;
+const M_ = cx => `<path d="M${cx - 32} 114V46l32 42 32-42v68"/>`;
+const mieum = cx => `<rect x="${cx - 32}" y="46" width="64" height="68" rx="12"/>`;
+const ROW = colD(54, 0, M_(54), mieum(54)) + colD(144, 1, `<path d="M144 46v68"/>`, '', true) + colD(234, 2, M_(234), mieum(234)) +
+  colD(336, 3, `<circle cx="336" cy="80" r="34"/>`, `<path d="M300 110h72M336 110V58"/>`);
+const SUB = `<g class="sig-s" transform="translate(0 122) scale(.4)" stroke-width="19">${mieum(135)}<path d="M360 46v68"/>${mieum(585)}<path d="M804 110h72M840 110V58"/></g>`;
+const wmD = { vb: '6 26 376 152', in: `<g fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">${ROW}${SUB}</g>` };
+const icD = { vb: '0 0 152 152', in: `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect class="sig-s" x="14" y="14" width="124" height="124" rx="30" stroke-width="14"/>
+  <path d="M48 104V50l28 36 28-36v54" stroke="currentColor" stroke-width="15"/></g>` };
+
+const svg = (g, cls = '') => `<svg class="${cls} ${g.cls || ''}" viewBox="${g.vb}" role="img" aria-label="MIMO">${g.in}</svg>`;
+
 const DRAFTS = [
-  { id: 'a', sym: 'emA', name: '셔터', says: '반쯤 올라간 셔터예요. 위는 셔터 살, 아래는 열린 문. 사이트 첫 장면과 같은 이야기입니다.',
-    note: '<b>좋은 점</b> 아주 작게 줄여도 모양이 남아요. <b>걸리는 점</b> 16 크기에서는 셔터 살 세 줄이 흐려져요.' },
-  { id: 'b', sym: 'emB', name: '도장', says: '견적서에 찍혀 있던 둥근 도장을 다듬었어요. 미모가 직접 만들었다는 표시입니다.',
-    note: '<b>좋은 점</b> 영상 끝 화면에 찍으면 도장 느낌이 살아요. <b>걸리는 점</b> 작게 쓰면 글자가 안 읽혀서 작은 판을 따로 만들어야 해요.' },
-  { id: 'c', sym: 'emC', name: '엠', says: '위로 올라가는 화살표 두 개가 M이 됩니다. 셔터를 올리는 화살표에서 가져왔어요.',
-    note: '<b>좋은 점</b> 가장 단순하고 어떤 크기에서도 읽혀요. <b>걸리는 점</b> M 모양 로고를 쓰는 곳이 많아요.' }
+  { id: 'a', name: '단발머리 O', wm: wmA, ic: icA,
+    says: 'MIMO의 O 자리에 미모가 들어가요. 단발머리와 얼굴이 그대로 O가 됩니다.',
+    note: '<b>좋은 점</b> 한눈에 미모예요. 얼굴만 떼면 작은 아이콘이 돼요. <b>걸리는 점</b> 캐릭터 얼굴이 들어가서 진지한 자리에서는 가볍게 보일 수 있어요.' },
+  { id: 'b', name: '말랑 mimo', wm: wmB, ic: icB,
+    says: '풍선처럼 부푼 소문자 mimo예요. 글자들이 서로 기대어 있어요.',
+    note: '<b>좋은 점</b> 가장 부드럽고 따뜻해요. 스티커나 영상 끝 화면에서 잘 보여요. <b>걸리는 점</b> 아주 작게 쓰면 글자 사이가 붙어 보여요.' },
+  { id: 'c', name: '네온 간판', wm: wmC, ic: icC,
+    says: '스토어 앞에 켜 놓은 네온 간판처럼 한 줄로 이어 쓴 mimo예요.',
+    note: '<b>좋은 점</b> 밤 장면과 셔터 인트로에 잘 어울려요. <b>걸리는 점</b> 밝은 바탕에서는 빛이 없어서 평범한 손글씨로 보여요.' },
+  { id: 'd', name: '미모 ↔ MIMO', wm: wmD, ic: icD,
+    says: 'M I M O 와 ㅁ ㅣ ㅁ ㅗ 는 글자마다 짝이 맞아요. 글자판이 넘어가며 영어와 한글을 오갑니다.',
+    note: '<b>좋은 점</b> MIMO라는 이름에서만 나오는 모양이에요. 사이트의 글자판 넘기기와 이어져요. <b>걸리는 점</b> 멈춘 그림으로는 재미가 덜해요.' }
 ];
-const tpl = document.getElementById('board'), boards = document.getElementById('boards');
+
+const boards = document.getElementById('boards'), glance = document.getElementById('glance');
 DRAFTS.forEach(d => {
-  const s = tpl.content.cloneNode(true), sec = s.querySelector('section');
-  sec.id = d.id;
-  s.querySelector('h2 b').textContent = d.id.toUpperCase();
-  s.querySelector('h2 span').textContent = d.name;
-  s.querySelector('.head p').textContent = d.says;
-  s.querySelector('.note').innerHTML = d.note;
-  s.querySelectorAll('use').forEach(u => u.setAttribute('href', '#' + d.sym));
-  boards.appendChild(s);
+  const L = d.id.toUpperCase();
+  glance.insertAdjacentHTML('beforeend', `<a href="#${d.id}">${svg(d.wm, 'wm')}<span>${L} ${d.name}</span></a>`);
+  boards.insertAdjacentHTML('beforeend', `
+  <section id="${d.id}">
+    <div class="head"><h2><b>${L}</b>${d.name}</h2><p>${d.says}</p></div>
+    <div class="board">
+      <div class="tile t-dark"><small>어두운 바탕</small>${svg(d.wm, 'wm live')}</div>
+      <div class="tile t-light"><small>밝은 바탕</small>${svg(d.wm, 'wm')}</div>
+      <div class="tile t-site"><small>사이트 머리</small>
+        <div><div class="bar">${svg(d.wm, 'wm')}<span class="chip">소리 끄기</span></div><p>문을 열면,<br>광고가 시작됩니다.</p></div>
+      </div>
+      <div class="tile t-icons"><small>작은 아이콘</small>
+        <div class="sizes">${[64, 32, 20].map(s => `<div><svg class="${d.ic.cls || ''}" width="${s}" height="${s}" viewBox="${d.ic.vb}">${d.ic.in}</svg>${s}</div>`).join('')}</div>
+        <div class="pf"><span class="ring">${svg(d.ic)}</span><span class="ring pale">${svg(d.ic)}</span></div>
+      </div>
+      <div class="tile t-end"><div class="card"><span class="by">MADE BY</span>${svg(d.wm, 'wm')}<span class="sub">AD STUDIO</span></div></div>
+    </div>
+    <p class="note">${d.note}</p>
+  </section>`);
 });
+
 // 대표색 바꾸기
 const sws = [...document.querySelectorAll('.sw')];
 sws.forEach(b => b.addEventListener('click', () => {
