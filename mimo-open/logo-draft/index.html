@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIMO 엠블럼 시안</title>
+<meta name="claude:search" content="MIMO 광고 스튜디오의 새 로고를 확인하는 페이지. 뾰족한 M, 곧은 I, 동그란 O로 된 민트색 MIMO와 그 아래 AD STUDIO 줄을 전부 민트와 주황 두 가지로 비교한다. 입체 그림, 코드로 그린 납작한 판, 실제 사이트 화면에 넣은 모습, 영상 끝 화면, 작은 아이콘을 보여 준다. 어두운 밤색 바탕.">
+<style>
+:root{
+  color-scheme:dark;
+  --deep:#000718;                 /* 바탕. 이음 그림의 밤색 */
+  --panel:#0B1830;                /* 판 */
+  --cream:#F3EAD3;                /* 글자 */
+  --mint:#01FBCF;--orange:#FD7B15;
+  --dim:rgba(243,234,211,.68);
+  --line:rgba(243,234,211,.18);
+  --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  /* 배치: 두 가지(전부 민트 / 주황 AD STUDIO)를 항상 왼쪽과 오른쪽에 놓고, 위에서 아래로 쓰이는 자리를 바꿔 간다 */
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--cream);font-family:var(--body);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 72px}
+header{padding:32px 0 4px}
+.eyebrow{margin:0 0 8px;font-weight:800;font-size:12px;letter-spacing:.18em;color:var(--dim)}
+h1{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.15;letter-spacing:-.03em}
+header p{margin:10px 0 0;max-width:36em;color:var(--dim);font-size:15.5px}
+h2{margin:48px 0 6px;font-size:21px;letter-spacing:-.02em}
+h2+p{margin:0 0 14px;color:var(--dim);font-size:14.5px;max-width:40em}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:12.5px;font-weight:700;margin:0 0 6px 2px;color:var(--dim)}
+figcaption b{color:var(--cream)}
+.two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shot{width:100%;border-radius:12px;background:var(--panel)}
+.tile{border-radius:12px;background:var(--panel);display:grid;place-items:center;padding:34px 26px;min-height:150px}
+.tile img{width:100%;max-width:300px}
+.tile.night{background:var(--deep);border:1px solid var(--line)}
+.tile.paper{background:var(--cream)}
+.glow{filter:drop-shadow(0 0 5px rgba(1,251,207,.55)) drop-shadow(0 0 20px rgba(1,251,207,.3))}
+.four{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:820px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shots{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:820px){.shots{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 영상 끝 화면 */
+.ends{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.end{aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#000718 0 58%,#00101c);display:grid;place-items:center;border:1px solid var(--line)}
+.end img{width:118%;max-width:none;margin-top:8%}
+/* 작은 아이콘 */
+.icons{display:flex;flex-wrap:wrap;gap:22px 34px;align-items:flex-end;padding:26px;border-radius:12px;background:var(--panel)}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--deep);border:1.5px solid var(--line)}
+.ring img{width:36px;height:36px}
+ul.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;color:var(--dim);max-width:44em}
+ul.notes b{color:var(--cream)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+footer p{margin:0 0 6px;max-width:44em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">MIMO · LOGO · 4</p>
+    <h1>새 로고, 두 가지 색</h1>
+    <p>이음이 만든 새 로고(동그란 O)를 재서 납작한 판을 그리고, 실제 사이트 화면에 넣어 봤어요. 왼쪽은 전부 민트, 오른쪽은 주황 AD STUDIO예요.</p>
+  </header>
+
+  <h2>이음이 만든 입체 그림</h2>
+  <p>크게 쓰는 자리(영상 끝 화면 같은 곳)에 쓰는 그림이에요.</p>
+  <div class="two">
+    <figure><figcaption><b>A</b> 전부 민트</figcaption><img class="shot" src="ieum-a.jpg" width="1200" height="675" alt="민트색 입체 글자 MIMO 아래에 민트색 AD STUDIO"></figure>
+    <figure><figcaption><b>B</b> 주황 AD STUDIO</figcaption><img class="shot" src="ieum-b.jpg" width="1200" height="675" alt="민트색 입체 글자 MIMO 아래에 주황색 AD STUDIO"></figure>
+  </div>
+
+  <h2>코드로 그린 납작한 판</h2>
+  <p>사이트 왼쪽 위와 작은 자리에 쓰는 판이에요. 입체 그림에서 글자 비율을 재서 그렸어요.</p>
+  <div class="four">
+    <figure><figcaption><b>A</b> 전부 민트</figcaption><div class="tile night"><img class="glow" src="mimo-lockup-mint.svg" alt="MIMO AD STUDIO, 전부 민트"></div></figure>
+    <figure><figcaption><b>B</b> 주황 AD STUDIO</figcaption><div class="tile night"><img class="glow" src="mimo-lockup-mint-orange.svg" alt="MIMO AD STUDIO, 민트와 주황"></div></figure>
+    <figure><figcaption>글자만 (왼쪽 위용)</figcaption><div class="tile night"><img class="glow" src="mimo-word-mint.svg" alt="MIMO"></div></figure>
+    <figure><figcaption>밝은 바탕용 네이비</figcaption><div class="tile paper"><img src="mimo-lockup-navy.svg" alt="MIMO AD STUDIO, 네이비"></div></figure>
+  </div>
+
+  <h2>실제 사이트에 넣은 모습</h2>
+  <p>색은 미모가 OK 한 3번(로고만 민트, 나머지는 지금 그대로)이에요. A와 B의 차이는 맨 아래 화면에서만 보여요.</p>
+  <div class="shots">
+    <figure><figcaption>셔터 앞 (간판은 네이비)</figcaption><img class="shot" src="shots/s0.jpg" width="585" height="1170" loading="lazy" alt="셔터 앞 화면. 간판에 새 모양의 MIMO AD STUDIO가 네이비로 들어가 있다"></figure>
+    <figure><figcaption>첫 화면</figcaption><img class="shot" src="shots/s1.jpg" width="585" height="1170" loading="lazy" alt="첫 화면. 왼쪽 위에 민트색 MIMO"></figure>
+    <figure><figcaption>서비스와 견적서</figcaption><img class="shot" src="shots/s2.jpg" width="585" height="1170" loading="lazy" alt="서비스와 견적서 화면. 왼쪽 위에 민트색 MIMO"></figure>
+    <figure><figcaption><b>A</b> 맨 아래</figcaption><img class="shot" src="shots/s4a.jpg" width="585" height="1170" loading="lazy" alt="맨 아래 화면. MIMO와 AD STUDIO가 모두 민트"></figure>
+    <figure><figcaption><b>B</b> 맨 아래</figcaption><img class="shot" src="shots/s4b.jpg" width="585" height="1170" loading="lazy" alt="맨 아래 화면. MIMO는 민트, AD STUDIO는 주황"></figure>
+  </div>
+
+  <h2>영상 끝 화면</h2>
+  <p>세로 영상 끝에 이음의 입체 그림을 그대로 놓은 모습이에요.</p>
+  <div class="ends">
+    <figure><figcaption><b>A</b> 전부 민트</figcaption><div class="end"><img src="ieum-a.jpg" alt="세로 화면 가운데에 놓인 전부 민트 로고"></div></figure>
+    <figure><figcaption><b>B</b> 주황 AD STUDIO</figcaption><div class="end"><img src="ieum-b.jpg" alt="세로 화면 가운데에 놓인 민트와 주황 로고"></div></figure>
+  </div>
+
+  <h2>작은 아이콘</h2>
+  <p>브라우저 탭이나 프로필처럼 아주 작은 자리에는 글자 하나만 써요. M과 O 두 가지예요.</p>
+  <div class="icons">
+    <div><img src="mimo-icon-m.svg" width="64" height="64" alt="M 아이콘">64</div>
+    <div><img src="mimo-icon-m.svg" width="32" height="32" alt="">32</div>
+    <div><img src="mimo-icon-m.svg" width="20" height="20" alt="">20</div>
+    <div><span class="ring"><img src="mimo-icon-m.svg" alt=""></span>M</div>
+    <div><img src="mimo-icon-o.svg" width="64" height="64" alt="O 아이콘">64</div>
+    <div><img src="mimo-icon-o.svg" width="32" height="32" alt="">32</div>
+    <div><img src="mimo-icon-o.svg" width="20" height="20" alt="">20</div>
+    <div><span class="ring"><img src="mimo-icon-o.svg" alt=""></span>O</div>
+  </div>
+
+  <h2>넣어 보면서 본 것</h2>
+  <ul class="notes">
+    <li><b>모양</b> 납작한 판을 입체 그림과 같은 자리에 겹쳐 놓고 비교했어요. 글자 폭, M의 골, O의 크기가 맞아요.</li>
+    <li><b>A와 B의 차이가 나는 자리</b> 사이트 왼쪽 위에는 MIMO만 들어가서 차이가 없어요. 차이는 맨 아래와 영상 끝 화면에서만 나요.</li>
+    <li><b>AD STUDIO 줄의 크기</b> 이 줄은 MIMO에 비해 작아요. 맨 아래에 로고를 폭 230으로 넣으면 글자 높이가 8픽셀쯤이에요. 그보다 작은 자리에서는 읽기 어려워요.</li>
+    <li><b>간판과 밝은 바탕</b> 민트는 밝은 바탕에서 흐려 보여서 셔터 앞 간판은 네이비로 넣었어요.</li>
+    <li><b>견적서 도장</b> 도장 안의 MIMO 글자는 지금 그대로 뒀어요.</li>
+  </ul>
+
+  <footer>
+    <p>실제 사이트는 바꾸지 않았어요. 화면을 찍을 때만 로고를 바꿔 입혔어요.</p>
+    <p>앞선 시안(각진 O 등)은 이 페이지에서 내렸어요. 기록에는 남아 있어요.</p>
+  </footer>
+</div>
+</body>
+</html>
