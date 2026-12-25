@@ -42,6 +42,20 @@ figcaption b{color:var(--cream)}
 @media (min-width:820px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .shots{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:820px){.shots{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 실제 광고 끝에 붙여 보기: 같은 영상의 A와 B를 한 자리에 겹쳐 놓고 단추로 바꾼다 */
+.ads{display:grid;gap:22px 14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){.ads{grid-template-columns:repeat(2,minmax(0,340px))}}
+.ad{max-width:340px}
+.ad h3{margin:0 0 8px;font-size:15px}
+.seg{display:flex;gap:6px;margin:0 0 8px}
+.seg button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--cream);font:700 14px var(--body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:#0B1830}
+.seg button:focus-visible,.again:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.stage{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--panel)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video[hidden]{display:none}
+.again{margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--dim);font:600 13px var(--body);cursor:pointer}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin-top:18px}
 /* 영상 끝 화면 */
 .ends{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
 .end{aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#000718 0 58%,#00101c);display:grid;place-items:center;border:1px solid var(--line)}
@@ -64,6 +78,33 @@ footer p{margin:0 0 6px;max-width:44em}
     <h1>새 로고, 두 가지 색</h1>
     <p>이음이 만든 새 로고(동그란 O)를 재서 납작한 판을 그리고, 실제 사이트 화면에 넣어 봤어요. 왼쪽은 전부 민트, 오른쪽은 주황 AD STUDIO예요.</p>
   </header>
+
+  <h2>실제 광고 끝에 붙여 보기</h2>
+  <p>광고의 마지막 3초 뒤에 로고 화면을 붙였어요. A와 B 단추를 누르면 같은 순간에서 색만 바뀌어요. 소리는 없어요.</p>
+  <div class="ads">
+    <section class="ad" data-ad="burger">
+      <h3>버거 광고 끝</h3>
+      <div class="seg"><button type="button" data-v="a" aria-pressed="true">A 전부 민트</button><button type="button" data-v="b" aria-pressed="false">B 주황 AD STUDIO</button></div>
+      <div class="stage">
+        <video data-v="a" src="end/end-burger-a.mp4" poster="end/poster-burger.jpg" muted loop playsinline preload="auto" aria-label="버거 광고 끝에 전부 민트 로고가 나오는 영상"></video>
+        <video data-v="b" src="end/end-burger-b.mp4" poster="end/poster-burger.jpg" muted loop playsinline preload="auto" hidden aria-label="버거 광고 끝에 민트와 주황 로고가 나오는 영상"></video>
+      </div>
+      <button type="button" class="again">처음부터 다시 보기</button>
+    </section>
+    <section class="ad" data-ad="bakery">
+      <h3>베이커리 광고 끝</h3>
+      <div class="seg"><button type="button" data-v="a" aria-pressed="true">A 전부 민트</button><button type="button" data-v="b" aria-pressed="false">B 주황 AD STUDIO</button></div>
+      <div class="stage">
+        <video data-v="a" src="end/end-bakery-a.mp4" poster="end/poster-bakery.jpg" muted loop playsinline preload="auto" aria-label="베이커리 광고 끝에 전부 민트 로고가 나오는 영상"></video>
+        <video data-v="b" src="end/end-bakery-b.mp4" poster="end/poster-bakery.jpg" muted loop playsinline preload="auto" hidden aria-label="베이커리 광고 끝에 민트와 주황 로고가 나오는 영상"></video>
+      </div>
+      <button type="button" class="again">처음부터 다시 보기</button>
+    </section>
+  </div>
+  <div class="cards">
+    <figure><figcaption><b>A</b> 멈춘 화면</figcaption><img class="shot" src="end/card-a.jpg" width="540" height="960" loading="lazy" alt="세로 화면 가운데에 전부 민트 로고"></figure>
+    <figure><figcaption><b>B</b> 멈춘 화면</figcaption><img class="shot" src="end/card-b.jpg" width="540" height="960" loading="lazy" alt="세로 화면 가운데에 민트 MIMO와 주황 AD STUDIO"></figure>
+  </div>
 
   <h2>이음이 만든 입체 그림</h2>
   <p>크게 쓰는 자리(영상 끝 화면 같은 곳)에 쓰는 그림이에요.</p>
@@ -89,13 +130,6 @@ footer p{margin:0 0 6px;max-width:44em}
     <figure><figcaption>서비스와 견적서</figcaption><img class="shot" src="shots/s2.jpg" width="585" height="1170" loading="lazy" alt="서비스와 견적서 화면. 왼쪽 위에 민트색 MIMO"></figure>
     <figure><figcaption><b>A</b> 맨 아래</figcaption><img class="shot" src="shots/s4a.jpg" width="585" height="1170" loading="lazy" alt="맨 아래 화면. MIMO와 AD STUDIO가 모두 민트"></figure>
     <figure><figcaption><b>B</b> 맨 아래</figcaption><img class="shot" src="shots/s4b.jpg" width="585" height="1170" loading="lazy" alt="맨 아래 화면. MIMO는 민트, AD STUDIO는 주황"></figure>
-  </div>
-
-  <h2>영상 끝 화면</h2>
-  <p>세로 영상 끝에 이음의 입체 그림을 그대로 놓은 모습이에요.</p>
-  <div class="ends">
-    <figure><figcaption><b>A</b> 전부 민트</figcaption><div class="end"><img src="ieum-a.jpg" alt="세로 화면 가운데에 놓인 전부 민트 로고"></div></figure>
-    <figure><figcaption><b>B</b> 주황 AD STUDIO</figcaption><div class="end"><img src="ieum-b.jpg" alt="세로 화면 가운데에 놓인 민트와 주황 로고"></div></figure>
   </div>
 
   <h2>작은 아이콘</h2>
@@ -125,5 +159,20 @@ footer p{margin:0 0 6px;max-width:44em}
     <p>앞선 시안(각진 O 등)은 이 페이지에서 내렸어요. 기록에는 남아 있어요.</p>
   </footer>
 </div>
+<script>
+// 같은 광고의 A와 B는 길이가 같다. 바꿀 때 보이던 영상의 시각을 넘겨서 같은 순간에서 색만 바뀌게 한다.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.ad').forEach(ad => {
+  const vids = [...ad.querySelectorAll('video')], btns = [...ad.querySelectorAll('.seg button')];
+  const shown = () => vids.find(v => !v.hidden);
+  btns.forEach(b => b.addEventListener('click', () => {
+    const from = shown(), to = vids.find(v => v.dataset.v === b.dataset.v);
+    if (to !== from) { to.currentTime = from.currentTime; from.pause(); from.hidden = true; to.hidden = false; to.play().catch(() => {}); }
+    btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  ad.querySelector('.again').addEventListener('click', () => { const v = shown(); v.currentTime = 0; v.play().catch(() => {}); });
+  if (!calm) shown().play().catch(() => {});
+});
+</script>
 </body>
 </html>
