@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIMO 영상 화질 비교</title>
+<meta name="claude:search" content="MIMO 사이트에 넣을 영상의 화질을 정하려고 같은 영상을 540, 720, 1080 세 가지 크기로 만들어 비교하는 페이지. 단추를 누르면 같은 순간에서 화질만 바뀐다. 크기별 용량과 확대해서 본 그림이 있다. 어두운 밤색 바탕.">
+<style>
+:root{
+  color-scheme:dark;
+  --deep:#000718;--panel:#0B1830;--cream:#F3EAD3;--mint:#01FBCF;
+  --dim:rgba(243,234,211,.68);--line:rgba(243,234,211,.18);
+  --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  /* 배치: 맨 위에 영상 하나와 화질 단추 세 개. 그 아래로 숫자, 확대 그림, 알아둘 것 */
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--cream);font-family:var(--body);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 72px}
+header{padding:32px 0 4px}
+.eyebrow{margin:0 0 8px;font-weight:800;font-size:12px;letter-spacing:.18em;color:var(--dim)}
+h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.15;letter-spacing:-.03em}
+header p{margin:10px 0 0;max-width:36em;color:var(--dim);font-size:15.5px}
+h2{margin:44px 0 6px;font-size:21px;letter-spacing:-.02em}
+h2+p{margin:0 0 14px;color:var(--dim);font-size:14.5px;max-width:40em}
+.pick{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:10px 0;background:var(--deep)}
+.pick button{flex:1;min-height:48px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--cream);font:700 14px/1.2 var(--body);cursor:pointer}
+.pick button small{display:block;font-weight:600;font-size:11px;opacity:.7}
+.pick button[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:#0B1830}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.stage{position:relative;aspect-ratio:9/16;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;background:var(--panel)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.row button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--dim);font:600 13px var(--body);cursor:pointer}
+.now{margin:10px 0 0;text-align:center;font-size:13.5px;color:var(--dim)}
+.now b{color:var(--cream)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--dim);font-weight:700}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.zooms{display:grid;gap:14px;grid-template-columns:minmax(0,420px);justify-content:center}
+@media (min-width:700px){.zooms{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+figure{margin:0}
+figcaption{font-size:12.5px;font-weight:700;margin:0 0 6px 2px;color:var(--dim)}
+.zooms img{display:block;width:100%;height:auto;border-radius:10px;background:var(--panel)}
+ul.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;color:var(--dim)}
+ul.notes b{color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">MIMO · VIDEO QUALITY</p>
+    <h1>영상 화질 비교</h1>
+    <p>같은 영상을 세 가지 크기로 만들었어요. 단추를 누르면 같은 순간에서 화질만 바뀌어요. 폰을 평소 보는 거리에서 봐 주세요.</p>
+  </header>
+
+  <h2>바꿔 가며 보기</h2>
+  <p>셔터를 여는 미모 영상이에요. 셔터의 가는 줄과 미모의 체크 셔츠를 보면 차이가 잘 보여요.</p>
+  <div class="pick" id="pick">
+    <button type="button" data-q="540" aria-pressed="false">540<small>지금 사이트</small></button>
+    <button type="button" data-q="720" aria-pressed="true">720<small>제안</small></button>
+    <button type="button" data-q="1080" aria-pressed="false">1080<small>원본 크기</small></button>
+  </div>
+  <div class="stage" id="stage">
+    <video data-q="540" src="q540.mp4" poster="poster.jpg" muted loop playsinline preload="auto" hidden aria-label="540 크기 영상"></video>
+    <video data-q="720" src="q720.mp4" poster="poster.jpg" muted loop playsinline preload="auto" aria-label="720 크기 영상"></video>
+    <video data-q="1080" src="q1080.mp4" poster="poster.jpg" muted loop playsinline preload="auto" hidden aria-label="1080 크기 영상"></video>
+  </div>
+  <p class="now" id="now">지금 보는 것: <b>720</b></p>
+  <div class="row">
+    <button type="button" id="toggle">멈추기</button>
+    <button type="button" id="full">화면 가득 보기</button>
+  </div>
+
+  <h2>크기별 용량</h2>
+  <p>이 6초 영상을 실제로 만들어서 잰 값이에요. 같은 화질 설정으로 만들었어요.</p>
+  <table>
+    <thead><tr><th>크기</th><th>이 영상 (6초)</th><th>1초에</th><th>540보다</th></tr></thead>
+    <tbody>
+      <tr><td>540×960</td><td>0.41MB</td><td>0.55Mbps</td><td>1배</td></tr>
+      <tr><td>720×1280</td><td>0.66MB</td><td>0.88Mbps</td><td>1.6배</td></tr>
+      <tr><td>1080×1920</td><td>1.48MB</td><td>1.96Mbps</td><td>3.6배</td></tr>
+    </tbody>
+  </table>
+
+  <h2>크게 확대해서 본 그림</h2>
+  <p>같은 장면의 같은 자리를 잘라서 같은 크기로 키웠어요. 영상으로 볼 때보다 차이가 크게 보여요.</p>
+  <div class="zooms">
+    <figure><figcaption>540</figcaption><img src="zoom540.jpg" width="420" height="420" alt="540 크기 영상에서 잘라낸 미모의 등과 셔터"></figure>
+    <figure><figcaption>720</figcaption><img src="zoom720.jpg" width="420" height="420" alt="720 크기 영상에서 잘라낸 미모의 등과 셔터"></figure>
+    <figure><figcaption>1080</figcaption><img src="zoom1080.jpg" width="420" height="420" alt="1080 크기 영상에서 잘라낸 미모의 등과 셔터"></figure>
+  </div>
+
+  <h2>알아둘 것</h2>
+  <ul class="notes">
+    <li><b>광고 영상이 아니에요.</b> 여기에는 광고의 1080 원본이 없어서, 가지고 있는 셔터 영상으로 만들었어요. 광고에 들어가는 작은 글자는 이 영상으로 판단할 수 없어요.</li>
+    <li><b>움직임이 느린 영상이에요.</b> 장면이 빨리 바뀌는 광고는 용량이 이보다 커져요. 크기 사이의 배수는 비슷해요.</li>
+    <li><b>소리는 뺐어요.</b></li>
+  </ul>
+</div>
+<script>
+// 세 영상은 길이가 같다. 바꿀 때 보이던 영상의 시각을 넘겨서 같은 순간에서 화질만 바뀌게 한다.
+const vids = [...document.querySelectorAll('#stage video')], btns = [...document.querySelectorAll('#pick button')];
+const now = document.querySelector('#now b'), toggle = document.getElementById('toggle'), stage = document.getElementById('stage');
+const shown = () => vids.find(v => !v.hidden);
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sync = () => { toggle.textContent = playing ? '멈추기' : '재생'; const v = shown(); playing ? v.play().catch(() => {}) : v.pause(); };
+btns.forEach(b => b.addEventListener('click', () => {
+  const from = shown(), to = vids.find(v => v.dataset.q === b.dataset.q);
+  if (to !== from) { to.currentTime = from.currentTime; from.pause(); from.hidden = true; to.hidden = false; }
+  btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  now.textContent = b.dataset.q; sync();
+}));
+toggle.addEventListener('click', () => { playing = !playing; sync(); });
+document.getElementById('full').addEventListener('click', () => {
+  const v = shown();
+  if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+});
+sync();
+</script>
+</body>
+</html>
