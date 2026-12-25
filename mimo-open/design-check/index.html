@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIMO 기준 맞추기 전과 후</title>
+<meta name="claude:search" content="MIMO 사이트의 글자 크기, 간격, 단추 높이를 한 벌의 기준에 맞춘 뒤, 바꾸기 전과 후의 화면을 비교하는 페이지. 폰 폭과 노트북 폭의 아홉 화면을 전과 후 단추로 바꿔 가며 본다. 줄어든 종류의 수를 표로 보여 준다. 어두운 남색 바탕.">
+<style>
+:root{
+  color-scheme:dark;
+  --deep:#0E1524;--panel:#16203A;--cream:#F3EAD3;--point:#E77B2F;
+  --dim:rgba(243,234,211,.72);--line:rgba(243,234,211,.2);
+  --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  /* 배치: 위에 숫자 표, 그 아래 큰 그림 하나와 단추 세 줄(전/후, 폰/노트북, 화면) */
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--cream);font-family:var(--body);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 72px}
+header{padding:32px 0 4px}
+.eyebrow{margin:0 0 8px;font-weight:800;font-size:12px;letter-spacing:.18em;color:var(--dim)}
+h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.15;letter-spacing:-.03em}
+header p{margin:12px 0 0;max-width:36em;color:var(--dim);font-size:15px}
+h2{margin:48px 0 8px;font-size:20px;letter-spacing:-.02em}
+h2+p{margin:0 0 16px;color:var(--dim);font-size:14px;max-width:40em}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--dim);font-weight:700}
+td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3){text-align:right}
+td:last-child{white-space:normal;color:var(--dim)}
+td b{color:var(--cream)}
+.bar{position:sticky;top:0;z-index:2;background:var(--deep);padding:8px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--cream);font:700 14px var(--body);cursor:pointer}
+.seg.wide button{flex:1}
+.seg button[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:#1D2A47}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.view{margin:16px auto 0;text-align:center}
+.view img{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:10px;background:var(--panel)}
+.view img.phone{width:min(100%,390px)}
+.cap{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.cap b{color:var(--cream)}
+ul.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--dim);max-width:44em}
+ul.notes b{color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">MIMO · DESIGN STANDARD</p>
+    <h1>기준 맞추기 전과 후</h1>
+    <p>사이트의 글자 크기, 간격, 단추 높이를 한 벌의 기준으로 묶었어요. 생김새는 그대로 두고 숫자만 정리했어요.</p>
+  </header>
+
+  <h2>줄어든 종류</h2>
+  <p>스타일에서 직접 세어 본 값이에요.</p>
+  <div class="tablebox">
+  <table>
+    <thead><tr><th>항목</th><th>전</th><th>후</th><th>바뀐 것</th></tr></thead>
+    <tbody>
+      <tr><td>글자 크기</td><td>26가지</td><td><b>19가지</b></td><td>본문과 단추는 6단계(12에서 18), 제목은 4단계. 나머지 9가지는 간판, 로고처럼 따로 두는 자리</td></tr>
+      <tr><td>간격</td><td>10가지</td><td><b>7가지</b></td><td>모두 4의 배수</td></tr>
+      <tr><td>단추 높이</td><td>6가지</td><td><b>3가지</b></td><td>44, 48, 56</td></tr>
+      <tr><td>모서리</td><td>7가지</td><td><b>5가지</b></td><td>6, 10, 알약, 동그라미, 형광펜</td></tr>
+      <tr><td>44보다 낮은 누르는 것</td><td>6개</td><td><b>0개</b></td><td>"소리 끄기", 미모 소개의 칩, 첫 화면의 작은 글 단추</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>바꿔 가며 보기</h2>
+  <p>맨 윗줄에서 전과 후를 바꿔요. 같은 화면에서 달라진 곳만 움직여 보여요.</p>
+  <div class="bar">
+    <div class="seg wide" id="when"><button type="button" data-v="b" aria-pressed="false">전</button><button type="button" data-v="a" aria-pressed="true">후</button></div>
+    <div class="seg wide" id="dev"><button type="button" data-v="phone" aria-pressed="true">폰</button><button type="button" data-v="pc" aria-pressed="false">노트북</button></div>
+    <div class="seg" id="scr"></div>
+  </div>
+  <div class="view">
+    <img id="big" class="phone" src="a-phone-title.jpg" width="585" height="1170" alt="기준을 맞춘 뒤의 폰 첫 화면">
+    <p class="cap" id="cap"></p>
+  </div>
+
+  <h2>맞추면서 본 것</h2>
+  <ul class="notes">
+    <li><b>가장 많이 달라진 곳은 견적서예요.</b> 줄 사이가 조금 넓어져서 종이가 길어졌어요.</li>
+    <li><b>첫 화면의 글 덩어리가 조금 올라갔어요.</b> 사이 간격이 14에서 16으로 늘어서예요.</li>
+    <li><b>"소리 끄기"와 미모 소개의 칩이 조금 커졌어요.</b> 높이 40에서 44로 올렸어요.</li>
+    <li><b>작은 글자가 반 픽셀씩 달라졌어요.</b> 12.5는 12 또는 13으로, 14.5는 14로, 15.5는 15로 맞췄어요.</li>
+    <li><b>색, 글꼴, 영상, 움직임은 건드리지 않았어요.</b></li>
+  </ul>
+</div>
+<script>
+const SCREENS = [['shutter', '셔터 앞'], ['title', '첫 화면'], ['works', '작업물'], ['how', '서비스'], ['sheet', '견적서'], ['steps', '맡기는 순서'], ['about', '미모 소개'], ['contact', '문의'], ['bottom', '맨 아래']];
+const st = { when: 'a', dev: 'phone', scr: 'title' };
+const big = document.getElementById('big'), cap = document.getElementById('cap'), scr = document.getElementById('scr');
+SCREENS.forEach(([id, label]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = id; b.textContent = label; scr.appendChild(b); });
+function draw() {
+  const label = SCREENS.find(s => s[0] === st.scr)[1], whenK = st.when === 'a' ? '후' : '전', devK = st.dev === 'phone' ? '폰' : '노트북';
+  big.src = `${st.when}-${st.dev}-${st.scr}.jpg`;
+  big.className = st.dev; big.width = st.dev === 'phone' ? 585 : 1280; big.height = st.dev === 'phone' ? 1170 : 800;
+  big.alt = `기준을 맞추기 ${whenK}의 ${devK} ${label} 화면`;
+  cap.innerHTML = `<b>${whenK}</b> · ${devK} · ${label}`;
+  for (const k of ['when', 'dev', 'scr']) document.querySelectorAll(`#${k} button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st[k])));
+}
+for (const k of ['when', 'dev', 'scr']) document.getElementById(k).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; draw(); } });
+// 전과 후 그림을 미리 받아 두어 바꿀 때 깜빡이지 않게 한다
+big.addEventListener('load', () => { new Image().src = `${st.when === 'a' ? 'b' : 'a'}-${st.dev}-${st.scr}.jpg`; });
+draw();
+</script>
+</body>
+</html>
