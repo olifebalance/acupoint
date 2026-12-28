@@ -177,6 +177,14 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,rgba(1
 .is-in .ch{animation:ch .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*28ms)}
 @keyframes ch{from{opacity:0;transform:translateY(.32em)}to{opacity:1;transform:none}}
 .lead p,.sec-head p{margin:0;font-size:var(--fs-lead);line-height:1.65;color:var(--dim);max-width:34em}
+/* 말머리: 바라는 마음 두 줄, 미모가 하는 일 한 줄, 맺음 두 줄. 줄마다 차례로 나타난다 */
+.lead .lead-wish{font-size:var(--fs-d3);font-weight:800;line-height:1.3;letter-spacing:-.03em;color:var(--cream);max-width:none;text-wrap:balance}
+.lead .lead-say{margin-top:var(--s8);font-size:var(--fs-strong);font-weight:800;color:var(--cream)}
+.lead .lead-end{margin-top:var(--s4);font-size:var(--fs-strong);color:var(--cream)}
+@media (min-width:900px){.lead h2 br{display:none}}   /* 좁은 화면은 "싶다"마다 줄을 바꿔 세 줄, 넓은 화면은 한 줄 */
+.lead.rv-lines:not(.is-seen) p{opacity:0}
+.lead.is-seen p{animation:fadein .5s both;animation-delay:.5s}
+.lead.is-seen .lead-say{animation-delay:.9s}.lead.is-seen .lead-end{animation-delay:1.3s}
 .lead .eyebrow,.sec-head .eyebrow{animation:none;color:var(--cream)}   /* 작은 라벨은 크림. 주황은 큰 제목의 낱말에만 */
 .fineprint{margin:var(--s4) auto 0;max-width:1080px;font-size:var(--fs-fine);line-height:1.6;color:rgba(243,234,211,.55)}
 .sec{padding-block:var(--s24) var(--s6);max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s8)}

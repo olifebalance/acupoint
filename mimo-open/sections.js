@@ -300,5 +300,9 @@ if (!reduce) {
     if (e.isIntersecting) { e.target.classList.add('is-in'); seenH.unobserve(e.target); }
   }), { threshold: 0.6 });
   document.querySelectorAll('.lead h2, .sec-head h2').forEach(h => { letters(h); h.classList.add('rv'); seenH.observe(h); });
+  // 말머리의 나머지 줄은 큰 글자에 이어 한 줄씩 나타난다
+  const lead = $('lead');
+  lead.classList.add('rv-lines');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { lead.classList.add('is-seen'); o.disconnect(); } }, { threshold: 0.6 }).observe(lead.querySelector('h2'));
 }
 })();
