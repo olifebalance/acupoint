@@ -86,8 +86,9 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 .slat{position:absolute;overflow:hidden;pointer-events:none}
 .slat-copy{position:absolute;left:7%;bottom:9%;margin:0;font-weight:900;line-height:1.08;letter-spacing:-.035em;color:var(--cream);
   text-shadow:0 .04em .16em rgba(14,21,36,.62),0 0 .7em rgba(14,21,36,.34);will-change:transform,opacity}
-/* 사람이 셔터 앞에 서는 영상: 글자를 셔터 위쪽으로 올려 사람과 겹치지 않게 한다 */
-.with-person .slat-copy{bottom:auto;top:5%}
+/* 사람이 셔터 앞에 서는 영상: 글자를 셔터와 사람 사이에 끼운다. 정수리가 "를"과 "엽" 사이 빈칸에 오고, 글자 아랫부분만 조금 가린다 */
+.with-person .slat-copy{bottom:auto;left:12.9%;top:6.4%}
+.over{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .pt{font-style:normal;color:var(--point)}
 .slat-copy .pt{color:var(--mint)}
 .wide .slat-copy .pt{color:var(--mint-wide)}

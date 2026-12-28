@@ -11,6 +11,14 @@ const sign = $('sign'), slat = $('slat'), slatCopy = $('slatCopy'), pullWrap = $
 const video = $('video'), glow = $('glow'), gx = glow.getContext('2d');
 const top = $('top'), sound = $('sound'), title = $('title'), say = $('say'), sayL = $('sayL'), tap = $('tap');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 글자를 셔터와 미모 사이에 끼운다: 미모만 따낸 그림(마스크)으로 미모를 글자 위에 한 번 더 그린다.
+// 마스크는 글자가 화면에 남아 있는 앞쪽 프레임에만 있다. 그 뒤에는 글자가 셔터와 함께 말려 올라가 보이지 않는다
+const over = $('over'), kx = over.getContext('2d'), masks = new Array(M.person ? 74 : 0);
+for (let i = 0; i < masks.length; i++) {
+  const im = new Image();
+  im.onload = () => { masks[i] = im; if (i === cur) draw(); };
+  im.src = `${M.dir}/mask/m_${String(i).padStart(3, '0')}.webp`;
+}
 
 // 영상 프레임 안에서의 자리 (프레임 크기에 대한 비율)
 const SIGN = { x: 66 / 480, y: 28 / 854, w: 346 / 480, h: 160 / 854 }; // 빈 간판
@@ -60,7 +68,7 @@ function place(el, x, y, w, h) {
 function layout() {
   vw = stage.clientWidth; vh = stage.clientHeight;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); over.width = cv.width; over.height = cv.height;
   s = vh / M.h;                                   // 기본: 높이에 맞춘다
   if (M.w * s > vw) s = Math.max(vw / M.w, Math.min(s, vw / (M.w * (1 - 2 * CROP))));
   fw = M.w * s; fh = M.h * s; ox = (vw - fw) / 2; oy = (vh - fh) * 0.4;
@@ -105,7 +113,8 @@ function drawFrame(im, x, mirror) {
 function draw() {
   const i = Math.round(p * (M.n - 1)); cur = i;
   let im = frames[i];
-  for (let k = i; !im && k >= 0; k--) im = frames[k];
+  let ki = i;                                      // 실제로 그리는 프레임 번호(아직 못 받은 프레임이면 그 앞의 것)
+  while (!im && ki > 0) im = frames[--ki];
   if (!im) return;
   const f0 = M.side ? sideIm : (frames[0] || im);
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -125,6 +134,11 @@ function draw() {
     const g = cx.createLinearGradient(0, hy, 0, hy + sh);
     g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     cx.fillStyle = g; cx.fillRect(hx, hy, hw, sh);
+  }
+  kx.setTransform(dpr, 0, 0, dpr, 0, 0); kx.clearRect(0, 0, vw, vh);
+  if (masks[ki]) {                                 // 글자 위에 미모만 다시 그린다
+    kx.drawImage(masks[ki], ox, oy, fw + 0.6, fh);
+    kx.globalCompositeOperation = 'source-in'; kx.drawImage(im, ox, oy, fw + 0.6, fh); kx.globalCompositeOperation = 'source-over';
   }
   slatCopy.style.transform = `translateY(${-(M.edges[0] - e) * s}px)`;   // 글자는 셔터에 붙어 같이 올라간다
   pullWrap.style.opacity = String(Math.max(0, 1 - p * 3));
