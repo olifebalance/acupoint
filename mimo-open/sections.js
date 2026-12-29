@@ -268,6 +268,8 @@ $('askCopy').addEventListener('click', () => {
   const pick = () => { const r = document.createRange(); r.selectNodeContents(text); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('askCopy').textContent = '선택했어요. 길게 눌러 복사하세요'; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text.textContent).then(done, pick); else pick();
 });
+/* 카카오톡으로 보내기: 채팅창이 열리기 전에 문의 내용을 먼저 복사해 둔다. 복사가 막힌 브라우저에서는 링크만 열린다 */
+$('askKakao').addEventListener('click', () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text.textContent).catch(() => {}); });
 
 /* 화면 안 이동 */
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {

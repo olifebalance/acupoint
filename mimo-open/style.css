@@ -291,6 +291,9 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,rgba(1
 .ask-out-h{margin:0;font-weight:900;font-size:var(--fs-body)}
 .ask-out pre{margin:0;font:inherit;font-size:var(--fs-body);line-height:1.7;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;max-width:100%}
 .ask-out .btn{border-color:var(--navy);background:transparent;color:var(--navy)}
+.ask-acts{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ask-out .btn-go{background:var(--navy);color:var(--cream)}
+.ask-note{margin:0;font-size:var(--fs-fine);line-height:1.6}
 .ask .fineprint{padding:0;margin:0}
 
 .foot{margin-top:var(--s16);padding-block:var(--s12) calc(var(--s12) + env(safe-area-inset-bottom,0px));border-top:1.5px solid rgba(243,234,211,.16);display:flex;flex-direction:column;gap:var(--s2);align-items:flex-start}
@@ -298,3 +301,5 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,rgba(1
 .foot p{margin:0;font-size:var(--fs-body);color:var(--dim)}
 .foot-sub{font-size:var(--fs-fine)!important}
 .foot a{margin-top:var(--s3);font-size:var(--fs-fine);text-underline-offset:3px}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin-top:var(--s3)}
+.foot-links a{margin-top:0;min-height:var(--tap);display:inline-flex;align-items:center;font-size:var(--fs-small)}
