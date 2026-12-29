@@ -9,21 +9,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 종이 용: 뒤 캔버스는 글보다 뒤, 앞 캔버스(맨 아래)는 글보다 앞. 메뉴와 단추는 그보다 위 -->
+<canvas class="dragon" id="dragonBack" aria-hidden="true"></canvas>
 <main>
 <div class="stage loading" id="stage">
 
-  <!-- 뒤: 셔터 안에서 나오는 쇼릴 -->
-  <div class="reel" id="reel" aria-hidden="true">
-    <canvas class="reel-glow" id="glow" width="36" height="64"></canvas>
-    <video class="reel-video" id="video" src="assets/showreel.mp4" poster="assets/showreel-poster.jpg" playsinline preload="metadata"></video>
-    <div class="reel-scrim"></div>
-  </div>
-
-  <!-- 넓은 화면에서만: 영상 양옆의 큰 글자. "빵을 → (영상) → 광고로." -->
-  <div class="say" id="say" hidden aria-hidden="true">
-    <span class="say-l" id="sayL"></span>
-    <span class="say-r">광고로.</span>
-  </div>
+  <!-- 3D가 안 되는 기기에서는 용 그림 한 장이 대신 나온다(app.js 가 그때만 불러온다) -->
+  <img class="dragon-still" id="dragonStill" alt="전단지를 접어 만든 종이 용" hidden>
 
   <!-- 앞: 스토어 셔터 -->
   <div class="front" id="front">
@@ -52,22 +44,24 @@
     <button class="chip" id="sound" type="button" aria-pressed="true">소리 끄기</button>
   </header>
 
-  <button class="tap" id="tap" type="button" hidden>눌러서 소리 켜기</button>
-
   <section class="title" id="title" hidden aria-live="polite">
-    <p class="eyebrow">MIMO · AD STUDIO</p>
-    <h2 class="headline">
-      <span class="ln"><span>문을 열면,</span></span>
-      <span class="ln"><span><em class="pt">광고</em>가</span></span>
-      <span class="ln"><span>시작됩니다.</span></span>
-    </h2>
-    <p class="lede">광고 영상 · 상세페이지 · 스토어 콘텐츠. <br>기획부터 편집까지 미모가 직접 만듭니다.</p>
-    <div class="actions">
-      <a class="btn btn-solid" href="#works">작업물 보기</a>
-      <a class="btn" href="#contact">제작 문의</a>
+    <div class="title-say">
+      <p class="eyebrow">MIMO · AD STUDIO</p>
+      <h2 class="headline">
+        <span class="ln"><span>문을 열면,</span></span>
+        <span class="ln"><span><em class="pt">광고</em>가</span></span>
+        <span class="ln"><span>시작됩니다.</span></span>
+      </h2>
+      <p class="lede">광고 영상 · 상세페이지 · 스토어 콘텐츠. <br>기획부터 편집까지 미모가 직접 만듭니다.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#works">작업물 보기</a>
+        <a class="btn" href="#contact">제작 문의</a>
+      </div>
     </div>
-    <p class="mini"><button id="replay" type="button">영상 다시 보기</button><i aria-hidden="true">·</i><button id="reset" type="button">셔터 다시 내리기</button></p>
-    <a class="more" href="#works"><span class="more-arrows" aria-hidden="true"><i></i><i></i><i></i></span>아래로 내리면 작업물이 이어져요</a>
+    <div class="title-foot">
+      <a class="more" href="#lead"><span class="more-arrows" aria-hidden="true"><i></i><i></i><i></i></span>아래로 천천히 내려 보세요</a>
+      <p class="mini"><button id="reset" type="button">셔터 다시 내리기</button></p>
+    </div>
   </section>
 
   <noscript>
@@ -78,15 +72,21 @@
   </noscript>
 </div>
 
-<!-- ───── 작업물: 맨 위가 대표, 아래는 격자. 칸을 누르면 크게 본다 ───── -->
+<!-- ───── 말머리와 여는 영상 「입김」 ───── -->
 <section class="lead" id="lead" aria-labelledby="works-h">
-  <h2 id="works-h">갖고 <em class="pt">싶다</em>,<br> 가고 <em class="pt">싶다</em>,<br> 먹고 <em class="pt">싶다</em>.</h2>
-  <p class="lead-wish">그 향기가 되고 싶고,<br>더 아름다워지고 싶다.</p>
-  <p class="lead-say">미모는 그 마음을 이야기로 만듭니다.</p>
-  <p class="lead-end">첫 장면이 열리기 전,<br>미모는 이미<br>당신의 마음을 담았습니다.</p>
+  <div class="lead-text">
+    <h2 id="works-h">갖고 <em class="pt">싶다</em>,<br> 가고 <em class="pt">싶다</em>,<br> 먹고 <em class="pt">싶다</em>.</h2>
+    <p class="lead-wish">그 향기가 되고 싶고,<br>더 아름다워지고 싶다.</p>
+    <p class="lead-say">미모는 그 마음을 이야기로 만듭니다.</p>
+    <p class="lead-end">첫 장면이 열리기 전,<br>미모는 이미<br>당신의 마음을 담았습니다.</p>
+  </div>
+  <div class="lead-film" id="leadFilm"></div>
 </section>
-<section class="works" id="works" aria-label="작업물">
+
+<!-- ───── 스토어 카드: 매장 하나가 한 묶음(sections.js 의 STORES). 화면에 들어오면 소리 없이 돌고, 누르면 크게 본다 ───── -->
+<section class="works" id="works" aria-labelledby="stores-h">
   <p class="eyebrow">WORKS</p>
+  <h2 id="stores-h">비늘 한 장마다<br><em class="pt">스토어</em> 하나</h2>
   <div class="works-grid" id="worksGrid"></div>
   <p class="works-note">영상 속 연락처와 행사 내용은 제작 당시의 내용입니다.</p>
 </section>
@@ -99,10 +99,10 @@
     <div class="viewer-cap">
       <div>
         <h3 id="viewerBy"></h3>
-        <p id="viewerCat"></p>
         <p class="viewer-desc" id="viewerDesc" hidden></p>
+        <p class="viewer-heart" id="viewerHeart" hidden><span>담은 마음</span><b></b></p>
       </div>
-      <a class="btn" id="viewerLink" target="_blank" rel="noopener" hidden>스토어 보러 가기</a>
+      <a class="btn" id="viewerLink" target="_blank" rel="noopener" hidden></a>
     </div>
     <p class="viewer-hint">폰을 가로로 돌리면 더 크게 보여요.</p>
   </div>
@@ -216,15 +216,21 @@
   </form>
 </section>
 
+<!-- ───── 맨 아래: 빈 전단지 한 장. 용이 그 위로 온다 ───── -->
+<section class="end" id="end" aria-labelledby="end-h">
+  <div class="flyer">
+    <h2 id="end-h">다음은<br>당신의 스토어</h2>
+    <p>아직 비어 있는 전단지 한 장이에요.</p>
+  </div>
+</section>
+
 <footer class="foot">
-  <b>MIMO</b>
-  <p>당신의 스토어에, 시선을 만드는 이야기.</p>
-  <p class="foot-sub">광고 영상 · 브랜드 콘텐츠</p>
+  <p class="foot-top"><b>MIMO</b><span>당신의 스토어에, 시선을 만드는 이야기.</span></p>
   <nav class="foot-links" aria-label="미모를 만나는 곳">
     <a href="https://pf.kakao.com/_xlxlSkX" target="_blank" rel="noopener">카카오톡 채널</a>
     <a href="https://www.threads.com/@mimo1000" target="_blank" rel="noopener">스레드 @mimo1000</a>
+    <a href="#stage">맨 위로</a>
   </nav>
-  <a href="#stage">맨 위로</a>
   <!-- 운영 사업자 표시: 미모 스튜디오(카카오톡 채널 이름)와 사업자 오라이프밸런스가 같은 곳임을 밝힌다 -->
   <div class="foot-biz">
     <p>미모 스튜디오는 오라이프밸런스가 운영하는 광고 영상 제작 브랜드입니다.</p>
@@ -232,9 +238,10 @@
   </div>
 </footer>
 </main>
+<canvas class="dragon" id="dragonFront" aria-hidden="true"></canvas>
+<audio id="music" src="assets/open.mp3" preload="auto"></audio>
 <script src="assets/shutter/meta.js"></script>
 <script src="assets/shutter-mimo/meta.js"></script>
-<script src="assets/reel-meta.js"></script>
 <script src="app.js"></script>
 <script src="sections.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* MIMO — 첫 화면 아래의 화면들: 작업물, 맡기는 방법, 미모 소개, 문의 */
+/* MIMO — 첫 화면 아래의 화면들: 말머리와 여는 영상, 스토어 카드, 맡기는 방법, 미모 소개, 문의 */
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -23,22 +23,62 @@ function start(v, wantSound) {
   if (pr) pr.catch(() => { v.muted = true; v.play().catch(() => {}); });
 }
 
-/* ───── 작업물 ─────
-   맨 위 칸이 대표, 나머지는 격자. 칸에서는 작은 미리보기(소리 없음)가 화면에 보일 때만 돌고, 누르면 1080p 영상을 크게 본다. */
-// 작품을 바꾸려면 이 목록과 assets/works/ 의 파일을 바꾼다: 이름.mp4(크게 보는 1080p), 이름-s.mp4(미리보기), 이름.webp(대표 사진)
-// 맨 위가 대표. desc: 한 줄 설명, link: 스토어 주소. 비워 두면 그 자리는 나오지 않는다
-const WORKS = [
-  { id: 'hanna', by: '한나식빵', cat: '식빵 · 베이커리', desc: '', link: '' },
-  { id: 'must', by: '머스트', cat: '부동산', desc: '', link: '' },
-  { id: 'sulgil', by: '술길', cat: '한식포차', desc: '', link: '' },
-  { id: 'abyss', by: '어비스씨엠', cat: '결혼정보', desc: '', link: '' },
-  { id: 'gona', by: '고나', cat: '자가제면 우동', desc: '', link: '' },
-  { id: 'bitdaha', by: '빛다하', cat: '시집', desc: '', link: '' },
-  { id: 'wise', by: '와이즈스테이션', cat: '태양광 패널 세척', desc: '', link: '' },
+/* ───── 스토어 카드와 여는 영상 ─────
+   카드에서는 작은 미리보기(소리 없음)가 화면에 들어올 때만 돌고, 누르면 큰 영상을 소리와 함께 본다.
+
+   매장 하나가 한 묶음이다. 넣고 빼거나 순서를 바꾸려면 아래 STORES 의 묶음과 assets/works/ 의 파일 세 개만 바꾼다.
+     파일: 이름.mp4(크게 보는 영상), 이름-s.mp4(카드 미리보기, 소리 없음), 이름.webp(대표 사진)
+     name 매장 이름, desc 한 줄 설명, heart 담은 마음, button 단추 글, link 단추를 누르면 새 창으로 열리는 주소
+     tall: true 는 세로 영상(위아래를 자르지 않고 보여 준다)
+   글은 미모가 준 그대로 쓴다. */
+const STORES = [
+  { id: 'sulgil', name: '술길 (한식포차)',
+    desc: '지친 퇴근길이 술길 쪽으로 스르르 기울어지는 한식포차 광고',
+    heart: '들렀다 가도 괜찮아',
+    button: '술길 스레드 보기', link: 'https://www.threads.com/@sulgil2026' },
+  { id: 'gona', name: '고나 (자가제면 우동)',
+    desc: '후루룩 당긴 우동 한 가닥이 주방 도마까지 이어지는 광고',
+    heart: '못 말리게 먹고 싶은 마음',
+    button: '고나 오시는 길 보기', link: 'https://naver.me/5TiiTiT3' },
+  { id: 'wise', name: '와이즈스테이션',
+    desc: '로봇이 지나간 자리마다 잿빛 패널이 파란 하늘을 되찾는 태양광 패널 세척 광고',
+    heart: '제 빛을 되찾는 시원한 마음',
+    button: '와이즈스테이션 스레드 보기', link: 'https://www.threads.com/@wizestation' },
+  { id: 'bitdaha', name: '빛다하 (윤슬 시집)',
+    desc: '흑백 지하철에서 시집을 펼치자 바다와 꽃이 열리는 광고',
+    heart: '다정함을 한 송이 건네고 싶은 마음',
+    button: '작가 스레드 보기', link: 'https://www.threads.com/@yun_seul100' },
+  { id: 'hanna', name: '한나식빵 송파점 (마마사랑방)',
+    desc: '한 사람이 앉을 때마다 식빵이 부풀고 의자가 하나 더 생기는 광고',
+    heart: '네 자리도 있어',
+    button: '마마 스레드 보기', link: 'https://www.threads.com/@secret_ma_ma' },
+  { id: 'must', name: '부동산 대표 머스트',
+    desc: '꿈꾸던 집을 연필로 그려 주다가 수도꼭지는 진짜로 틀어 보여 주는 광고',
+    heart: '정직한 마음',
+    button: '머스트 스레드 보기', link: 'https://www.threads.com/@jipter_zumma_must' },
+  { id: 'abyss', name: '어비스씨엠 (ABYSSCM)',
+    desc: '세상이 멈춘 눈 오는 밤, 하얀 늑대가 붉은 실로 두 사람을 이어 주는 결혼정보회사 광고',
+    heart: '내 사람을 꼭 만나고 싶은 마음',
+    button: '카카오톡으로 상담하기', link: 'https://pf.kakao.com/_Nxmxacn' },
+  { id: 'vicino', name: '비치노 원팬 파스타 (VICINO)',
+    desc: '팬에 붓고 2분, 우리 집 부엌이 레스토랑으로 변하는 원팬 파스타 광고',
+    heart: '지친 저녁에도 나를 잘 대접하고 싶은 마음',
+    button: '비치노 보러 가기', link: 'https://naver.me/5fItk5j3' },
+  { id: 'lomaximo', name: '로막시모 올리브오일 (LoMáximo)',
+    desc: '잿빛 세상에 초록 기름이 닿는 순간 식탁이 제 색을 찾는 올리브오일 광고',
+    heart: '평범한 한 끼도 한 방울로 깨어나게 하고 싶은 마음',
+    button: '초록 올리브오일 보러 가기', link: 'https://app.shopping.naver.com/bridge/s/Fjm052ly' },
+  { id: 'burger', name: '버거스테이지 (BURGER STAGE)', tall: true,
+    desc: '번부터 통새우, 패티까지 한 겹씩 떠올랐다가 한 입으로 모이는 통새우칠리버거 광고',
+    heart: '지금 당장 크게 한 입 베어 물고 싶은 마음',
+    button: '버거스테이지 오시는 길 보기', link: 'https://m.place.naver.com/restaurant/1012920351/home' },
 ];
+// 사이트를 여는 영상. 말머리 글 옆에 둔다
+const OPENER = { id: 'ipgim', name: '입김' };
+
 const big = w => `assets/works/${w.id}.mp4`, small = w => `assets/works/${w.id}-s.mp4`, still = w => `assets/works/${w.id}.webp`;
 const viewer = $('viewer'), vv = $('viewerVideo'), vWait = $('viewerWait');
-let cur = null;                                    // 크게 보고 있는 작품
+let cur = null;                                    // 크게 보고 있는 영상
 
 /* 큰 영상은 받으면서 튼다. 서버가 영상을 중간부터 보내 주지 못하는 곳에서는 아이폰이 못 틀기 때문에, 그런 곳에서만 통째로 받아서 튼다 */
 let ranged = null;                                 // true 받으면서 틀 수 있다, false 통째로 받아야 한다, null 아직 모른다
@@ -46,7 +86,7 @@ let probing = null;
 function probe() {
   if (probing) return probing;
   const ac = new AbortController();
-  probing = fetch(big(WORKS[0]), { headers: { Range: 'bytes=0-1' }, signal: ac.signal })
+  probing = fetch(big(STORES[0]), { headers: { Range: 'bytes=0-1' }, signal: ac.signal })
     .then(r => { ranged = r.status === 206; ac.abort(); }).catch(() => { ranged = false; });
   return probing;
 }
@@ -63,11 +103,12 @@ function playBig(w, url) {
 }
 function openWork(w) {
   cur = w;
-  $('viewerBy').textContent = w.by;
-  $('viewerCat').textContent = w.cat;
-  $('viewerDesc').textContent = w.desc; $('viewerDesc').hidden = !w.desc;
+  $('viewerBy').textContent = w.name;
+  $('viewerDesc').textContent = w.desc || ''; $('viewerDesc').hidden = !w.desc;
+  $('viewerHeart').hidden = !w.heart; $('viewerHeart').querySelector('b').textContent = w.heart || '';
   const link = $('viewerLink');
-  link.hidden = !w.link; if (w.link) link.href = w.link;
+  link.hidden = !w.link; if (w.link) { link.href = w.link; link.textContent = w.button; }
+  viewer.classList.toggle('is-tall', !!w.tall);
   vv.poster = still(w); vWait.hidden = false;
   cards.forEach(c => c.v.pause());
   viewer.showModal();
@@ -84,6 +125,7 @@ $('viewerClose').addEventListener('click', () => viewer.close());
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 function syncWorks() { if (cur) vv.muted = muted; }
 
+const cards = [];
 const inSight = new IntersectionObserver(es => es.forEach(e => {
   const c = cards[e.target.dataset.i];
   c.vis = e.isIntersecting;
@@ -93,23 +135,34 @@ const inSight = new IntersectionObserver(es => es.forEach(e => {
   load(c.v, small(c.w));
   if (c.v.readyState >= 2) c.v.play().catch(() => {});
 }), { threshold: 0.5 });
-const cards = WORKS.map((w, i) => {
+// 영상 칸: 대표 사진 위에 미리보기가 돌고, 누르면 크게 본다
+function shot(w) {
   const el = document.createElement('button');
-  el.type = 'button'; el.className = 'wk'; el.dataset.i = i;
-  el.setAttribute('aria-label', `${w.by}, ${w.cat}. 영상 크게 보기`);
-  el.innerHTML = `<span class="wk-shot"><img src="${still(w)}" alt="" loading="lazy" width="960" height="540"><video muted playsinline loop preload="none"></video><span class="wk-more" aria-hidden="true">크게 보기</span></span>
-    <span class="wk-cap"><b></b><span></span></span>`;
-  el.querySelector('b').textContent = w.by;
-  el.querySelector('.wk-cap span').textContent = w.cat;
+  el.type = 'button'; el.className = 'wk-shot'; el.dataset.i = cards.length;
+  el.setAttribute('aria-label', `${w.name} 영상 크게 보기`);
+  el.innerHTML = `<img src="${still(w)}" alt="" loading="lazy"><video muted playsinline loop preload="none"></video><span class="wk-more" aria-hidden="true">크게 보기</span>`;
+  if (w.tall) { el.classList.add('is-tall'); el.style.setProperty('--still', `url(${still(w)})`); }
   const v = el.querySelector('video'), c = { w, v, vis: false };
   v.muted = true;
   v.addEventListener('canplay', () => { if (c.vis && !cur) v.play().catch(() => {}); });
   v.addEventListener('playing', () => el.classList.add('is-live'));
   el.addEventListener('click', () => openWork(w));
-  $('worksGrid').appendChild(el);
+  cards.push(c);
   inSight.observe(el);
-  return c;
+  return el;
+}
+STORES.forEach(w => {
+  const el = document.createElement('article');
+  el.className = 'wk';
+  el.innerHTML = `<div class="wk-cap"><h3></h3><p class="wk-desc"></p><p class="wk-heart"><span>담은 마음</span><b></b></p><a class="btn wk-link" target="_blank" rel="noopener"></a></div>`;
+  el.prepend(shot(w));
+  el.querySelector('h3').textContent = w.name;
+  el.querySelector('.wk-desc').textContent = w.desc;
+  el.querySelector('.wk-heart b').textContent = w.heart;
+  const a = el.querySelector('a'); a.textContent = w.button; a.href = w.link;
+  $('worksGrid').appendChild(el);
 });
+$('leadFilm').appendChild(shot(OPENER));
 
 /* ───── 견적서 ───── */
 const SHEETS = {
@@ -255,7 +308,7 @@ if (!reduce) {
   const seenH = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); seenH.unobserve(e.target); }
   }), { threshold: 0.6 });
-  document.querySelectorAll('.lead h2, .sec-head h2').forEach(h => { letters(h); h.classList.add('rv'); seenH.observe(h); });
+  document.querySelectorAll('.lead h2, .sec-head h2, .works h2').forEach(h => { letters(h); h.classList.add('rv'); seenH.observe(h); });
   // 말머리의 나머지 줄은 큰 글자에 이어 한 줄씩 나타난다
   const lead = $('lead');
   lead.classList.add('rv-lines');

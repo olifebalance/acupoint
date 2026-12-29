@@ -1,1 +1,0 @@
-window.REEL={"titleAt":10.22,"cuts":[[0.0,"must"],[1.042,"gona"],[2.042,"abyss"],[3.083,"hanna"],[4.083,"wise"],[5.125,"sulgil"],[6.125,"bitdaha"],[7.167,"gona"],[7.417,"abyss"],[7.667,"bitdaha"],[7.917,"hanna"],[8.167,"sulgil"]]};

@@ -1,15 +1,14 @@
 /* MIMO — 셔터가 올라가면
    앞: 셔터 프레임을 캔버스에 그리고, 열린 만큼 구멍을 뚫는다.
-   뒤: 구멍으로 쇼릴 영상이 보인다. 손을 떼면 영상과 음악이 시작된다. */
+   뒤: 셔터가 다 올라가면 전단지가 모여 종이 용이 된다(assets/dragon/dragon.js). 손을 떼면 음악이 시작된다. */
 (() => {
 'use strict';
 // 미모가 셔터를 여는 판이 기본이다. 주소 끝에 #base 를 붙이면 사람 없는 판을 쓴다(비교용)
-const M = (location.hash !== '#base' && window.SHUTTERS && window.SHUTTERS['assets/shutter-mimo']) || window.SHUTTER, R = window.REEL;
+const M = (location.hash !== '#base' && window.SHUTTERS && window.SHUTTERS['assets/shutter-mimo']) || window.SHUTTER;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), front = $('front'), cv = $('shutter'), cx = cv.getContext('2d');
 const sign = $('sign'), slat = $('slat'), slatCopy = $('slatCopy'), pullWrap = $('pullWrap'), pull = $('pull');
-const video = $('video'), glow = $('glow'), gx = glow.getContext('2d');
-const top = $('top'), sound = $('sound'), title = $('title'), say = $('say'), sayL = $('sayL'), tap = $('tap');
+const music = $('music'), top = $('top'), sound = $('sound'), title = $('title');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 글자를 셔터와 미모 사이에 끼운다: 미모만 따낸 그림(마스크)으로 미모를 글자 위에 한 번 더 그린다.
 // 마스크는 글자가 화면에 남아 있는 앞쪽 프레임에만 있다. 그 뒤에는 글자가 셔터와 함께 말려 올라가 보이지 않는다
@@ -24,10 +23,6 @@ for (let i = 0; i < masks.length; i++) {
 const SIGN = { x: 66 / 480, y: 28 / 854, w: 346 / 480, h: 160 / 854 }; // 빈 간판
 const SLAT_TOP = 275 / 854;   // 셔터가 말려 들어가는 윗단
 const CROP = 22 / 480;        // 좁은 화면에서 좌우로 잘라도 되는 폭
-const TITLE_AT = R.titleAt;   // 쇼릴에서 제목이 박히는 시각(초)
-// 넓은 화면에서 영상 왼쪽에 박자마다 바뀌는 낱말. 오른쪽에는 "광고로."가 고정으로 있다
-const WORDS = { must: '집을', gona: '우동을', abyss: '인연을', hanna: '빵을', wise: '햇빛을', sulgil: '퇴근길을', bitdaha: '시를' };
-const LAST_WORD = '스토어를';
 // 넓은 화면에서 양옆 스토어의 간판에 적는 말(MIMO 가 하는 일). 가운데에서 가까운 순서: 왼쪽, 오른쪽, 그 옆 왼쪽, 오른쪽
 const SIDE_SIGNS = [['광고 영상', 'AD FILM'], ['상세페이지', 'DETAIL PAGE'], ['스토어 콘텐츠', 'STORE CONTENTS'], ['메뉴판', 'MENU']];
 const OPEN_AT = 0.42;         // 이만큼 올리고 손을 떼면 끝까지 올라간다
@@ -42,12 +37,24 @@ function loadFrame(i, then) {
   if (then) im.onerror = then;
   im.src = `${M.dir || 'assets/shutter'}/f_${String(i).padStart(3, '0')}.webp`;
 }
-// 닫힌 셔터 첫 장을 맨 먼저 받는다. 그 전에는 화면을 어둡게 비워 두어(.loading) 뒤의 쇼릴 그림이 비치지 않게 한다
+/* ── 종이 용 ── 셔터 첫 장이 뜬 다음에 받기 시작한다. 3D(WebGL2)가 안 되는 기기에는 그림 한 장을 대신 건다 */
+window.DRAGON_HOLD = true;                 // 셔터가 다 올라갈 때까지 용은 모이지 않고 기다린다
+function loadDragon() {
+  const html = document.documentElement;
+  const still = () => { html.classList.add('no3d'); const im = $('dragonStill'); im.src = 'assets/dragon/still.webp'; im.hidden = false; };
+  let ok = false;
+  try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+  if (!ok) return still();
+  const add = (src, then) => { const el = document.createElement('script'); el.src = src; el.onload = then; el.onerror = still; document.body.appendChild(el); };
+  add('assets/dragon/three.min.js', () => add('assets/dragon/dragon.js'));
+}
+// 닫힌 셔터 첫 장을 맨 먼저 받는다. 그 전에는 화면을 어둡게 비워 둔다(.loading)
 let waiting = M.side ? 2 : 1;
 function reveal() {
   if (--waiting) return;
   stage.classList.remove('loading');
   front.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  loadDragon();
 }
 loadFrame(0, () => { reveal(); for (let i = 1; i < M.n; i++) loadFrame(i); });
 
@@ -73,9 +80,6 @@ function layout() {
   if (M.w * s > vw) s = Math.max(vw / M.w, Math.min(s, vw / (M.w * (1 - 2 * CROP))));
   fw = M.w * s; fh = M.h * s; ox = (vw - fw) / 2; oy = (vh - fh) * 0.4;
   stage.classList.toggle('wide', vw / vh > 0.72);
-  stage.classList.toggle('roomy', (vw - fw) / 2 > 240);   // 영상 양옆에 큰 글자를 놓을 자리가 있는가
-  stage.style.setProperty('--half', fw / 2 + 'px');
-  if (vw / vh > 0.72) { glow.width = 320; glow.height = Math.max(90, Math.round(320 * vh / vw)); }
   const u = fw / 480;
   place(sign, ox + SIGN.x * fw, oy + SIGN.y * fh, SIGN.w * fw, SIGN.h * fh);
   sign.style.fontSize = 13.5 * u + 'px';
@@ -127,7 +131,7 @@ function draw() {
   }
   drawFrame(im, ox, false);
   const e = M.edges[i];
-  if (!M.person && e < M.edges[0] - 2) {           // 열린 만큼 구멍을 뚫어 뒤의 영상을 보인다(사람이 나오는 영상은 프레임 자체가 뚫려 있다)
+  if (!M.person && e < M.edges[0] - 2) {           // 열린 만큼 구멍을 뚫어 뒤를 보인다(사람이 나오는 영상은 프레임 자체가 뚫려 있다)
     const hx = ox + M.hole.x0 * s, hw = (M.hole.x1 - M.hole.x0) * s, hy = oy + e * s, hh = (M.hole.yb - e) * s;
     cx.clearRect(hx, hy, hw, hh);
     const sh = Math.min(hh, 70 * s);
@@ -163,12 +167,12 @@ function tween(to, ms, then, ease = easeOut) {
 }
 
 let primed = false;
-function prime() {                         // 손이 닿는 순간 영상을 미리 깨워 둔다. 손을 뗄 때 음악이 바로 나오게 하기 위해서다
+function prime() {                         // 손이 닿는 순간 음악을 미리 깨워 둔다. 손을 뗄 때 바로 나오게 하기 위해서다
   if (primed || done) return;
   primed = true;
-  video.muted = true;
-  const pr = video.play();
-  if (pr) pr.then(() => { if (!done) { video.pause(); video.currentTime = 0; } }, () => {});
+  music.muted = true;
+  const pr = music.play();
+  if (pr) pr.then(() => { if (!done) { music.pause(); music.currentTime = 0; } }, () => {});
 }
 stage.addEventListener('pointerdown', e => {
   if (!done) prime();
@@ -205,31 +209,24 @@ stage.addEventListener('wheel', e => {
 addEventListener('keydown', e => { if (!done && e.key === 'ArrowUp') { e.preventDefault(); open(); } });
 
 /* ── 열림 ── */
-let watch = 0, blobUrl = '';
-function askTap(text) { tap.textContent = text; tap.hidden = false; }
 function play() {
-  tap.hidden = true;
-  try { video.currentTime = 0; } catch (e) {}
-  video.muted = muted;
-  const pr = video.play();
-  if (pr) pr.catch(() => {               // 소리가 막힌 경우: 소리 없이 재생하고, 한 번 눌러 켜게 한다
-    muted = true; video.muted = true; syncSound(true);
-    video.play().then(() => askTap('눌러서 소리 켜기'), () => askTap('눌러서 영상과 소리 켜기'));
-  });
-  clearTimeout(watch);                   // 재생이 시작되지 않은 경우(아이폰 등): 눌러서 시작하게 한다
-  watch = setTimeout(() => { if (done && video.currentTime < 0.05) askTap('눌러서 영상과 소리 켜기'); }, 1500);
+  try { music.currentTime = 0; } catch (e) {}
+  music.muted = muted;
+  const pr = music.play();
+  if (pr) pr.catch(() => { muted = true; music.muted = true; syncSound(true); });   // 소리가 막힌 경우: 소리 단추를 눌러 켜게 한다
 }
 function open() {
-  done = true; cut = -1;
+  done = true;
   cancelAnimationFrame(anim);
   play();
   document.dispatchEvent(new Event('mimo:open'));   // 아래 화면의 영상도 이 동작 안에서 소리 허락을 받아 둔다
-  top.hidden = false; say.hidden = false; syncSound();
+  top.hidden = false; syncSound();
   // 무거운 셔터처럼 천천히 마저 올라간다. 넓은 화면은 움직이는 거리가 길어 같은 시간이면 휙 지나가 보이므로 더 느리게 올린다
   if (stage.classList.contains('wide')) tween(1, 800 + 1200 * (1 - p), enter, easeHeavy);
   else tween(1, 720 + 1080 * (1 - p), enter, easeHeavy);
 }
-function enter() {                        // 가게 안으로 들어간다
+function enter() {                        // 가게 안으로 들어간다. 이때부터 전단지가 모여 용이 된다
+  window.DRAGON_HOLD = false;
   if (reduce) {
     front.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => { front.hidden = true; unlock(); };
     return;
@@ -241,54 +238,12 @@ function enter() {                        // 가게 안으로 들어간다
     { duration: 760, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }
   ).onfinish = () => { front.hidden = true; unlock(); };
 }
-function unlock() {                       // 셔터가 열린 뒤에는 아래 화면으로 내려갈 수 있다
+function unlock() {                       // 셔터가 열린 뒤에는 제목이 나오고 아래 화면으로 내려갈 수 있다
+  if (!done) return;
   document.documentElement.classList.add('open');
   stage.style.touchAction = 'pan-y';
+  title.hidden = false;
 }
-
-/* ── 쇼릴 ── */
-function showTitle() { title.hidden = false; stage.classList.add('titled'); }
-function hideTitle() { title.hidden = true; stage.classList.remove('titled'); }
-let cut = -1;
-function word() {                          // 지금 컷에 맞는 낱말을 왼쪽에 박는다
-  const t = video.currentTime;
-  let i = 0;
-  while (i + 1 < R.cuts.length && R.cuts[i + 1][0] <= t + 0.02) i++;
-  if (i === cut) return;
-  cut = i;
-  flap(i === R.cuts.length - 1 ? LAST_WORD : WORDS[R.cuts[i][1]], i + 1 < R.cuts.length ? R.cuts[i + 1][0] - R.cuts[i][0] : 9);
-}
-const GLYPHS = '버거옷빵책이야기스토어를';
-let flapT = [];
-function flap(text, stay) {                // 글자판이 넘어가며 낱말이 바뀐다. 컷이 짧으면 넘기는 횟수를 줄인다
-  flapT.forEach(clearTimeout); flapT = [];
-  if (reduce) { sayL.textContent = text; return; }
-  const turns = stay >= 0.9 ? 2 : stay >= 0.45 ? 1 : 0, gap = stay >= 0.9 ? 45 : 26, beat = 64;
-  sayL.textContent = '';
-  [...text].forEach((ch, n) => {
-    const c = document.createElement('i');
-    c.className = 'flap';
-    const put = (g, wait) => {
-      c.textContent = g; c.style.animationDelay = wait + 'ms';
-      c.classList.remove('is-flip'); void c.offsetWidth; c.classList.add('is-flip');
-    };
-    sayL.appendChild(c);
-    put(turns ? GLYPHS[Math.random() * GLYPHS.length | 0] : ch, n * gap);
-    for (let k = 1; k <= turns; k++) flapT.push(setTimeout(() => put(k === turns ? ch : GLYPHS[Math.random() * GLYPHS.length | 0], 0), n * gap + k * beat));
-  });
-}
-function tick() {
-  if (video.paused || video.ended) return;
-  if (done && title.hidden && video.currentTime >= TITLE_AT) showTitle();
-  if (done) word();
-  if (stage.classList.contains('wide') && video.videoWidth) {   // 넓은 화면: 같은 영상을 화면 가득 깔아 배경으로 쓴다
-    const sh = video.videoWidth * glow.height / glow.width;
-    gx.drawImage(video, 0, (video.videoHeight - sh) * 0.42, video.videoWidth, sh, 0, 0, glow.width, glow.height);
-  }
-  requestAnimationFrame(tick);
-}
-video.addEventListener('play', () => requestAnimationFrame(tick));
-video.addEventListener('ended', () => { if (done && title.hidden) showTitle(); });
 
 function syncSound(nudge) {
   document.dispatchEvent(new CustomEvent('mimo:sound', { detail: { muted } }));   // 아래 화면의 영상도 같은 소리 설정을 따른다
@@ -296,37 +251,19 @@ function syncSound(nudge) {
   sound.setAttribute('aria-pressed', String(!muted));
   sound.classList.toggle('is-nudge', !!nudge && muted);
 }
-sound.addEventListener('click', () => { muted = !muted; video.muted = muted; syncSound(); });
-$('replay').addEventListener('click', () => { hideTitle(); cut = -1; play(); });
-tap.addEventListener('click', () => {    // 누르는 동작은 어느 브라우저에서나 소리 재생이 허락된다
-  if (blobUrl && video.src !== blobUrl && video.currentTime < 0.05) video.src = blobUrl;
-  muted = false; syncSound(); hideTitle(); cut = -1;
-  play();
+sound.addEventListener('click', () => {
+  muted = !muted; music.muted = muted;
+  if (!muted && music.paused && music.currentTime < 0.05) music.play().catch(() => {});   // 막혀서 못 튼 음악은 켜는 순간 처음부터 나온다
+  syncSound();
 });
 $('reset').addEventListener('click', () => {
-  video.pause(); video.currentTime = 0;
-  hideTitle(); top.hidden = true; say.hidden = true; tap.hidden = true; cut = -1; clearTimeout(watch);
+  music.pause(); try { music.currentTime = 0; } catch (e) {}
+  title.hidden = true; top.hidden = true;
   front.getAnimations().forEach(a => a.cancel());
-  front.hidden = false; done = false;
+  front.hidden = false; done = false; primed = false;
   document.documentElement.classList.remove('open'); stage.style.touchAction = ''; scrollTo(0, 0);
   setP(0);
 });
-
-// 영상을 통째로 받아 둔다. 아이폰은 서버가 부분 전송을 지원하지 않으면 영상을 재생하지 못하기 때문이다
-fetch('assets/showreel.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
-  blobUrl = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
-  if (!done) video.src = blobUrl;
-}).catch(() => {});
-video.addEventListener('error', () => {  // 받아 둔 영상을 쓸 수 없는 환경이면 원래 주소로 돌아간다
-  if (blobUrl && video.src === blobUrl) { blobUrl = ''; video.src = 'assets/showreel.mp4'; }
-});
-
-// 첫 화면을 벗어나면 쇼릴을 멈추고, 돌아오면 멈춘 곳부터 이어서 튼다
-new IntersectionObserver(es => {
-  if (!done) return;
-  if (!es[0].isIntersecting) video.pause();
-  else if (video.paused && !video.ended) video.play().catch(() => {});
-}, { threshold: 0.25 }).observe(stage);
 
 addEventListener('resize', layout);
 layout();
