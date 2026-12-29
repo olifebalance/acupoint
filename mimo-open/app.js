@@ -26,7 +26,7 @@ const SLAT_TOP = 275 / 854;   // 셔터가 말려 들어가는 윗단
 const CROP = 22 / 480;        // 좁은 화면에서 좌우로 잘라도 되는 폭
 const TITLE_AT = R.titleAt;   // 쇼릴에서 제목이 박히는 시각(초)
 // 넓은 화면에서 영상 왼쪽에 박자마다 바뀌는 낱말. 오른쪽에는 "광고로."가 고정으로 있다
-const WORDS = { burger: '버거를', andz: '옷을', bakery: '빵을', book: '책을', wuxia: '이야기를' };
+const WORDS = { must: '집을', gona: '우동을', abyss: '인연을', hanna: '빵을', wise: '햇빛을', sulgil: '퇴근길을', bitdaha: '시를' };
 const LAST_WORD = '스토어를';
 // 넓은 화면에서 양옆 스토어의 간판에 적는 말(MIMO 가 하는 일). 가운데에서 가까운 순서: 왼쪽, 오른쪽, 그 옆 왼쪽, 오른쪽
 const SIDE_SIGNS = [['광고 영상', 'AD FILM'], ['상세페이지', 'DETAIL PAGE'], ['스토어 콘텐츠', 'STORE CONTENTS'], ['메뉴판', 'MENU']];

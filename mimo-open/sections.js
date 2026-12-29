@@ -6,7 +6,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* 소리 설정은 첫 화면의 "소리 끄기/켜기" 단추를 따른다 */
 let muted = true;
-document.addEventListener('mimo:sound', e => { muted = e.detail.muted; syncWorks(); });
+document.addEventListener('mimo:sound', e => { muted = e.detail.muted; syncWorks(); });   // syncWorks: 크게 보는 영상도 따른다
 
 /* 영상은 통째로 받아서 튼다(아이폰 대비). 안 되면 원래 주소로 튼다 */
 function load(el, url) {
@@ -24,138 +24,92 @@ function start(v, wantSound) {
 }
 
 /* ───── 작업물 ─────
-   영상 태그는 하나만 쓰고 작품이 바뀔 때 주소만 갈아 끼운다.
-   폰은 "누르는 동작으로 한 번 허락받은 영상 태그"에만 소리를 허락하기 때문에, 태그가 작품마다 따로면 소리가 났다 안 났다 한다. */
-// 작품을 바꾸려면 이 목록과 assets/works/ 의 파일을 바꾼다
+   맨 위 칸이 대표, 나머지는 격자. 칸에서는 작은 미리보기(소리 없음)가 화면에 보일 때만 돌고, 누르면 1080p 영상을 크게 본다. */
+// 작품을 바꾸려면 이 목록과 assets/works/ 의 파일을 바꾼다: 이름.mp4(크게 보는 1080p), 이름-s.mp4(미리보기), 이름.webp(대표 사진)
+// 맨 위가 대표. desc: 한 줄 설명, link: 스토어 주소. 비워 두면 그 자리는 나오지 않는다
 const WORKS = [
-  // 쇼릴이 버거로 끝나므로 첫 작품은 질감이 다른 패션으로 둔다. from: 로고 화면을 건너뛰고 틀기 시작하는 지점(초)
-  { id: 'andz', title: '새로운 시즌의 시작', cat: '패션 · 스토어 오픈', by: 'ANDZ', from: 2.6 },
-  { id: 'bakery', title: '빵이 건네는 온기', cat: '베이커리 · 브랜드 영상', by: '밤가시베이커리' },
-  { id: 'book', title: '책에서, 일상으로', cat: '협업 브랜드 · 도서 소개', by: '오라이프밸런스' },
-  { id: 'burger', title: '한입의 상상', cat: '음식 · 제품 광고', by: '버거스테이지' },
-  { id: 'wuxia', title: '상상이 장면이 될 때', cat: '무협 · 스토리 영상', by: '창작 콘셉트' },
+  { id: 'hanna', by: '한나식빵', cat: '식빵 · 베이커리', desc: '', link: '' },
+  { id: 'must', by: '머스트', cat: '부동산', desc: '', link: '' },
+  { id: 'sulgil', by: '술길', cat: '한식포차', desc: '', link: '' },
+  { id: 'abyss', by: '어비스씨엠', cat: '결혼정보', desc: '', link: '' },
+  { id: 'gona', by: '고나', cat: '자가제면 우동', desc: '', link: '' },
+  { id: 'bitdaha', by: '빛다하', cat: '시집', desc: '', link: '' },
+  { id: 'wise', by: '와이즈스테이션', cat: '태양광 패널 세척', desc: '', link: '' },
 ];
-const works = $('works'), pin = $('worksPin'), stack = $('worksStack'), edge = $('worksEdge'), bg = $('worksBg'), tapSound = $('worksSound');
-const N = WORKS.length;
-works.style.setProperty('--n', N);
-const src = w => `assets/works/${w.id}.mp4`, still = w => `assets/works/${w.id}.webp`;
-const blobs = {};                                  // 통째로 받아 둔 작품(아이폰 대비)
-function fetchWork(i) {
-  const w = WORKS[i];
-  if (!w || w.asked) return;
-  w.asked = true;
-  fetch(src(w)).then(r => r.ok ? r.blob() : Promise.reject())
-    .then(b => { blobs[w.id] = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); }).catch(() => {});
-}
-const wv = document.createElement('video');
-wv.setAttribute('playsinline', ''); wv.playsInline = true; wv.loop = true; wv.preload = 'auto';
-const skipIntro = () => {                          // 건너뛸 수 없는 상황(서버가 중간부터 받기를 못 해 줄 때)이면 처음부터 튼다
-  const w = WORKS[active], sk = wv.seekable;
-  if (w && w.from && wv.currentTime < w.from - 0.1 && sk.length && sk.end(sk.length - 1) >= w.from) wv.currentTime = w.from;
-};
-wv.addEventListener('loadedmetadata', skipIntro);
-wv.addEventListener('timeupdate', skipIntro);      // 되풀이해 틀 때도 건너뛴다
-wv.addEventListener('error', () => { const w = WORKS[active]; if (w && wv.src.startsWith('blob:')) { delete blobs[w.id]; wv.src = src(w); playWork(); } });
-const layers = WORKS.map((w, i) => {
-  const el = document.createElement('div');
-  el.className = 'work'; el.style.zIndex = N - i;
-  el.innerHTML = `<img src="${still(w)}" alt="" loading="lazy"><canvas hidden></canvas>`;
-  stack.appendChild(el);
-  $('workTicks').appendChild(document.createElement('i'));
-  return { el, freeze: el.lastChild };
-});
-let active = -1, inView = false, wraf = 0, blocked = false;
+const big = w => `assets/works/${w.id}.mp4`, small = w => `assets/works/${w.id}-s.mp4`, still = w => `assets/works/${w.id}.webp`;
+const viewer = $('viewer'), vv = $('viewerVideo'), vWait = $('viewerWait');
+let cur = null;                                    // 크게 보고 있는 작품
 
-function playWork() {
-  if (active < 0) return;
-  if (!inView) { wv.pause(); return; }
-  wv.muted = muted || blocked;
-  const pr = wv.play();
-  if (pr) pr.catch(() => {
-    if (wv.muted) return;
-    blocked = true; wv.muted = true; tapSound.hidden = false;      // 소리가 막혔다: 소리 없이 틀고, 한 번 눌러 켜게 한다
-    wv.play().catch(() => {});
-  });
+/* 큰 영상은 받으면서 튼다. 서버가 영상을 중간부터 보내 주지 못하는 곳에서는 아이폰이 못 틀기 때문에, 그런 곳에서만 통째로 받아서 튼다 */
+let ranged = null;                                 // true 받으면서 틀 수 있다, false 통째로 받아야 한다, null 아직 모른다
+let probing = null;
+function probe() {
+  if (probing) return probing;
+  const ac = new AbortController();
+  probing = fetch(big(WORKS[0]), { headers: { Range: 'bytes=0-1' }, signal: ac.signal })
+    .then(r => { ranged = r.status === 206; ac.abort(); }).catch(() => { ranged = false; });
+  return probing;
 }
-function syncWorks() {                              // 소리 단추가 바뀌었을 때
-  if (!muted) { blocked = false; tapSound.hidden = true; }
-  if (active >= 0 && inView) playWork(); else wv.muted = muted;
+function whole(w) {                                // 통째로 받은 영상은 다시 볼 때를 위해 들고 있는다
+  if (!w.blob) w.blob = fetch(big(w)).then(r => r.ok ? r.blob() : Promise.reject())
+    .then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(() => big(w));
+  return w.blob;
 }
-tapSound.addEventListener('click', () => { blocked = false; tapSound.hidden = true; wv.muted = muted; playWork(); });
-document.addEventListener('mimo:open', () => {     // 셔터를 여는 동작 안에서 영상 태그를 미리 허락받아 둔다
-  if (!wv.src) wv.src = src(WORKS[0]);
-  wv.muted = false;
-  const pr = wv.play(); wv.pause();
-  if (pr) pr.catch(() => {});
-  fetchWork(0);
+function playBig(w, url) {
+  if (cur !== w) return;                           // 받는 사이에 닫았다
+  vv.src = url; vv.muted = muted;
+  const pr = vv.play();
+  if (pr) pr.catch(() => {});                      // 막히면 영상의 재생 단추를 눌러서 본다
+}
+function openWork(w) {
+  cur = w;
+  $('viewerBy').textContent = w.by;
+  $('viewerCat').textContent = w.cat;
+  $('viewerDesc').textContent = w.desc; $('viewerDesc').hidden = !w.desc;
+  const link = $('viewerLink');
+  link.hidden = !w.link; if (w.link) link.href = w.link;
+  vv.poster = still(w); vWait.hidden = false;
+  cards.forEach(c => c.v.pause());
+  viewer.showModal();
+  if (ranged) playBig(w, big(w));                  // 누른 동작 안에서 바로 틀어야 폰에서 소리가 난다
+  else probe().then(() => ranged ? playBig(w, big(w)) : whole(w).then(u => playBig(w, u)));
+}
+vv.addEventListener('playing', () => { vWait.hidden = true; });
+viewer.addEventListener('close', () => {           // 닫기 단추, 바깥 누르기, Esc 모두 여기로 온다
+  cur = null;
+  vv.pause(); vv.removeAttribute('src'); vv.load();
+  cards.forEach(c => { if (c.vis) c.v.play().catch(() => {}); });
 });
-function setActive(i) {
-  if (i === active) return;
-  const prev = layers[active];
-  if (prev && wv.readyState >= 2 && wv.videoWidth) {               // 나가는 작품은 마지막 장면으로 멈춰 둔다
-    const c = prev.freeze;
-    c.width = wv.videoWidth; c.height = wv.videoHeight;
-    c.getContext('2d').drawImage(wv, 0, 0, c.width, c.height);
-    c.hidden = false;
-  }
-  active = i;
-  const w = WORKS[i], l = layers[i];
-  l.freeze.hidden = true;
-  wv.poster = still(w); wv.src = blobs[w.id] || src(w);
-  l.el.appendChild(wv);
-  $('workNo').textContent = String(i + 1).padStart(2, '0');
-  $('workTitle').textContent = w.title;
-  if (!reduce) letters($('workTitle'));
-  $('workMeta').textContent = `${w.cat} · ${w.by}`;
-  bg.style.backgroundImage = `url(${still(w)})`;
-  [...$('workTicks').children].forEach((t, k) => t.classList.toggle('is-on', k === i));
-  const ui = pin.querySelector('.works-ui');
-  if (!reduce) { ui.classList.remove('is-in'); void ui.offsetWidth; ui.classList.add('is-in'); }
-  fetchWork(i + 1); fetchWork(i - 1);              // 옆 작품을 미리 받아 둔다
-  playWork();
-}
-function onScroll() {
-  wraf = 0;
-  const r = works.getBoundingClientRect(), vh = innerHeight;
-  const total = r.height - vh;
-  const f = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) * (N - 1) : 0;
-  let moving = -1;
-  layers.forEach((l, i) => {                       // i 번째 작품은 셔터처럼 위로 걷히며 아래 작품을 보여 준다
-    const up = Math.min(1, Math.max(0, f - i));
-    l.el.style.clipPath = up > 0 ? `inset(0 0 ${up * 100}% 0)` : '';
-    l.el.style.visibility = up >= 1 ? 'hidden' : '';
-    if (up > 0 && up < 1) moving = up;
-  });
-  edge.style.opacity = moving < 0 ? 0 : 1;
-  if (moving >= 0) edge.style.transform = `translateY(${(1 - moving) * pin.clientHeight}px)`;
-  const nowIn = r.top < vh * 0.6 && r.bottom > vh * 0.4;
-  const was = inView; inView = nowIn;
-  if (nowIn) fetchWork(0);
-  const before = active;
-  setActive(Math.round(f));
-  if (was !== nowIn && before === active) playWork();
-}
-// 스크롤이 작품과 작품 사이에서 멈추면 한 작품에 딱 맞게 옮긴다
-let snapT = 0, touching = false, dir = 0, lastY = scrollY;
-function snap() {
-  if (touching) return;
-  const r = works.getBoundingClientRect(), vh = innerHeight;
-  if (r.top > 0 || r.bottom < vh) return;                 // 작품 화면이 고정되어 있는 동안만
-  const per = (r.height - vh) / (N - 1), f = -r.top / per, part = f - Math.floor(f);
-  // 조금만 넘겨도 넘기려던 쪽으로 간다
-  const to = dir > 0 && part > 0.14 ? Math.ceil(f) : dir < 0 && part < 0.86 ? Math.floor(f) : Math.round(f);
-  if (Math.abs(f - to) > 0.01) scrollTo({ top: scrollY + r.top + to * per, behavior: reduce ? 'auto' : 'smooth' });
-}
-addEventListener('touchstart', () => { touching = true; clearTimeout(snapT); }, { passive: true });
-addEventListener('touchend', () => { touching = false; clearTimeout(snapT); snapT = setTimeout(snap, 140); }, { passive: true });
-const req = () => {
-  dir = Math.sign(scrollY - lastY) || dir; lastY = scrollY;
-  if (!wraf) wraf = requestAnimationFrame(onScroll);
-  clearTimeout(snapT); snapT = setTimeout(snap, 140);
-};
-addEventListener('scroll', req, { passive: true });
-addEventListener('resize', req);
-onScroll();
+$('viewerClose').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+function syncWorks() { if (cur) vv.muted = muted; }
+
+const inSight = new IntersectionObserver(es => es.forEach(e => {
+  const c = cards[e.target.dataset.i];
+  c.vis = e.isIntersecting;
+  if (!c.vis) { c.v.pause(); return; }
+  probe();
+  if (reduce || cur) return;                       // 움직임 줄이기를 켠 기기에서는 사진만 보인다
+  load(c.v, small(c.w));
+  if (c.v.readyState >= 2) c.v.play().catch(() => {});
+}), { threshold: 0.5 });
+const cards = WORKS.map((w, i) => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'wk'; el.dataset.i = i;
+  el.setAttribute('aria-label', `${w.by}, ${w.cat}. 영상 크게 보기`);
+  el.innerHTML = `<span class="wk-shot"><img src="${still(w)}" alt="" loading="lazy" width="960" height="540"><video muted playsinline loop preload="none"></video><span class="wk-more" aria-hidden="true">크게 보기</span></span>
+    <span class="wk-cap"><b></b><span></span></span>`;
+  el.querySelector('b').textContent = w.by;
+  el.querySelector('.wk-cap span').textContent = w.cat;
+  const v = el.querySelector('video'), c = { w, v, vis: false };
+  v.muted = true;
+  v.addEventListener('canplay', () => { if (c.vis && !cur) v.play().catch(() => {}); });
+  v.addEventListener('playing', () => el.classList.add('is-live'));
+  el.addEventListener('click', () => openWork(w));
+  $('worksGrid').appendChild(el);
+  inSight.observe(el);
+  return c;
+});
 
 /* ───── 견적서 ───── */
 const SHEETS = {

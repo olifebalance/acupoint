@@ -158,7 +158,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){
   .pull-arrows i,.more-arrows i{animation:none;opacity:1}
-  .ln>span,.eyebrow,.lede,.actions,.mini,.more,.top,.flap.is-flip,.flap.is-flip::after,.works-ui.is-in,.sheet.is-in .sheet-rows>div,.is-in .ch{animation:none}
+  .ln>span,.eyebrow,.lede,.actions,.mini,.more,.top,.flap.is-flip,.flap.is-flip::after,.sheet.is-in .sheet-rows>div,.is-in .ch{animation:none}
   .headline .pt::after{animation:none;transform:rotate(-1.2deg)}
   .btn,.chip,.pull,.est-tab,.more,.ask-kinds span{transition:none}
 }
@@ -167,7 +167,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .top>*{pointer-events:auto}
 /* 머리글 바탕: 로고와 단추 높이까지는 진하게 덮고, 그 아래 여백에서만 옅어진다. 지나가는 내용이 로고 밑으로 비치지 않는다 */
 html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--deep) calc(100% - var(--s8)),rgba(14,21,36,0))}
-.lead,.sec,.foot,.fineprint{padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.lead,.works,.sec,.foot,.fineprint{padding-left:var(--gut-l);padding-right:var(--gut-r)}
 .lead,.sec-head{display:flex;flex-direction:column;gap:var(--s4)}
 .lead{padding-block:var(--s24) var(--s12);max-width:1080px;margin:0 auto}
 .lead h2,.sec-head h2{margin:0;font-weight:900;font-size:var(--fs-d2);line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
@@ -190,34 +190,54 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--
 .fineprint{margin:var(--s4) auto 0;max-width:1080px;font-size:var(--fs-fine);line-height:1.6;color:rgba(243,234,211,.55)}
 .sec{padding-block:var(--s24) var(--s6);max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s8)}
 
-/* ── 작업물: 화면은 고정, 스크롤하면 위 작품이 셔터처럼 걷힌다 ── */
-.works{height:calc(var(--n,5)*100vh);height:calc(var(--n,5)*100svh);position:relative}
-.works-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--deep)}
-.works-bg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(26px) brightness(.38) saturate(1.1);transition:background-image .4s;display:none}
-.works-stack,.work{position:absolute;inset:0}
-.work{background:var(--deep);will-change:clip-path}
-.work img,.work canvas,.work video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.works-tap{z-index:10;top:42%}
-.works-edge{position:absolute;left:0;right:0;top:-7px;height:7px;background:linear-gradient(180deg,#0b0f1a,#5b2a16);opacity:0;pointer-events:none;z-index:8;box-shadow:0 6px 18px rgba(0,0,0,.6)}
-.works-ui{position:absolute;z-index:9;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:var(--s2);pointer-events:none;
-  padding:var(--s16) var(--gut-r) calc(var(--s6) + env(safe-area-inset-bottom,0px)) var(--gut-l);
-  background:linear-gradient(180deg,rgba(14,21,36,0),rgba(14,21,36,.86) 62%)}
-.works-ui.is-in>*{animation:fadein .34s both}
-.works-ui.is-in>:nth-child(2){animation-delay:.05s}.works-ui.is-in>:nth-child(3){animation-delay:.1s}
-.works-ui.is-in>.works-title{animation:none}   /* 작품 제목은 글자가 하나씩 나온다 */
-.works-no{margin:0;font-family:var(--logo);font-weight:800;font-size:var(--fs-label);letter-spacing:.08em;color:var(--point)}
-.works-no span{color:var(--dim)}
-.works-title{margin:0;font-weight:900;font-size:var(--fs-d2);line-height:1.08;letter-spacing:-.04em}
-.works-meta{margin:0;font-size:var(--fs-small);color:var(--dim)}
-.works-ticks{display:flex;gap:var(--s2);margin-top:var(--s2)}
-.works-ticks i{flex:1;max-width:44px;height:3px;border-radius:var(--r-pill);background:rgba(243,234,211,.28)}
-.works-ticks i.is-on{background:var(--cream)}
-@media (min-aspect-ratio:1/1) and (min-width:820px){          /* 넓은 화면: 세로 영상은 가운데, 제목은 왼쪽 아래 크게 */
-  .works-bg{display:block}
-  .work{background:transparent}
-  .work img,.work canvas,.work video{object-fit:contain}
-  .works-ui{right:auto;width:min(46vw,620px);padding-left:max(var(--s10),var(--gut-l));padding-bottom:calc(var(--s12) + env(safe-area-inset-bottom,0px));background:none;text-shadow:0 2px 18px rgba(14,21,36,.7)}
-  .works-title{font-size:var(--fs-d1-wide)}
+/* ── 작업물: 맨 위가 대표, 아래는 격자. 칸을 누르면 크게 본다 ── */
+.works{max-width:1080px;margin:0 auto;padding-block:var(--s6);display:flex;flex-direction:column;gap:var(--s5);scroll-margin-top:var(--s16)}
+.works .eyebrow{animation:none;color:var(--cream)}
+.works-grid{display:grid;grid-template-columns:1fr;gap:var(--s8) var(--s5)}
+.wk{display:flex;flex-direction:column;gap:var(--s3);min-width:0;padding:0;border:0;background:none;text-align:left}
+.wk:focus-visible{outline:0}
+.wk:focus-visible .wk-shot{outline:3px solid var(--cream);outline-offset:3px}
+.wk-shot{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r-md);overflow:hidden;background:#0a101c;transition:scale .12s ease-out}
+.wk:active .wk-shot{scale:.98}
+.wk-shot img,.wk-shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.wk-shot video{opacity:0;transition:opacity .3s}
+.wk.is-live video{opacity:1}
+/* 「크게 보기」는 오른쪽 위에 둔다. 아래쪽에는 영상 자막이 지나간다 */
+.wk-more{position:absolute;right:var(--s3);top:var(--s3);display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-pill);
+  background:rgba(14,21,36,.66);font-weight:800;font-size:var(--fs-label)}
+.wk-more::before{content:"";border-left:8px solid currentColor;border-block:5px solid transparent}
+.wk-cap{display:flex;flex-direction:column;gap:var(--s1)}
+.wk-cap b{font-weight:800;font-size:var(--fs-strong);letter-spacing:-.02em}
+.wk-cap span{font-size:var(--fs-small);color:var(--dim)}
+.works-note{margin:0;font-size:var(--fs-fine);line-height:1.6;color:rgba(243,234,211,.55)}
+@media (hover:hover){.wk:hover .wk-more{background:var(--cream);color:var(--navy)}}
+@media (min-width:600px){
+  .works-grid{grid-template-columns:1fr 1fr}
+  .wk:first-child{grid-column:1/-1}                                   /* 대표는 한 줄을 다 쓴다 */
+  .wk:first-child .wk-cap b{font-weight:900;font-size:var(--fs-d3);letter-spacing:-.03em}
+}
+@media (min-width:900px){.works-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ── 크게 보기: 화면을 덮고 1080p 영상을 튼다 ── */
+.viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(14,21,36,.96);color:var(--cream)}
+.viewer::backdrop{background:var(--deep)}
+.viewer[open]{display:flex;align-items:center;justify-content:center}
+.viewer-in{width:min(100%,1280px,calc((100vh - 220px)*16/9));width:min(100%,1280px,calc((100svh - 220px)*16/9));display:flex;flex-direction:column;gap:var(--s4)}
+.viewer-shot{position:relative;aspect-ratio:16/9;background:#000}
+.viewer-shot video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.viewer-wait{position:absolute;left:var(--s3);top:var(--s3);margin:0;padding:var(--s1) var(--s3);border-radius:var(--r-pill);background:rgba(14,21,36,.66);font-size:var(--fs-fine);pointer-events:none}
+.viewer-cap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s4);padding:0 var(--gut-r) 0 var(--gut-l)}
+.viewer-cap h3{margin:0;font-weight:900;font-size:var(--fs-d3);letter-spacing:-.03em;line-height:1.2}
+.viewer-cap p{margin:var(--s1) 0 0;font-size:var(--fs-small);color:var(--dim)}
+.viewer-cap .viewer-desc{margin-top:var(--s3);font-size:var(--fs-body);line-height:1.65;color:var(--cream);max-width:34em}
+.viewer-cap .btn{display:inline-flex;align-items:center;text-decoration:none}
+.viewer-hint{display:none;margin:0;padding:0 var(--gut-r) 0 var(--gut-l);font-size:var(--fs-fine);color:rgba(243,234,211,.55)}
+.viewer-x{position:absolute;top:calc(var(--s3) + env(safe-area-inset-top,0px));right:var(--gut-r);background:rgba(14,21,36,.66)}
+@media (orientation:portrait) and (max-width:600px){.viewer-hint{display:block}}
+@media (min-width:900px){.viewer{padding:0 var(--s10)}.viewer-shot{border-radius:var(--r-md);overflow:hidden}.viewer-cap{padding:0}}   /* 넓은 화면: 영상이 화면 끝에 붙지 않는다 */
+@media (max-height:520px) and (orientation:landscape){          /* 폰을 가로로 돌렸다: 영상만 화면 높이에 꽉 채운다 */
+  .viewer-in{width:min(100%,calc(100vh*16/9));width:min(100%,calc(100svh*16/9))}
+  .viewer-cap,.viewer-hint{display:none}
 }
 
 /* ── 견적서 ── */
