@@ -166,6 +166,12 @@ function tween(to, ms, then, ease = easeOut) {
   anim = requestAnimationFrame(step);
 }
 
+/* 음악은 페이지가 열릴 때 통째로 받아 둔다. 폰은 누르기 전에는 소리 파일을 미리 받지 않아서, 그냥 두면 누른 뒤에야 받기 시작해 소리가 늦는다.
+   셔터 그림보다 먼저 받도록 순서를 앞에 둔다. PC처럼 브라우저가 이미 받아 둔 경우와, 다 받기 전에 누른 경우에는 원래 주소로 튼다 */
+fetch('assets/open.mp3', { priority: 'high' }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+  if (primed || done || music.readyState > 2) return;
+  music.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+}).catch(() => {});
 let primed = false;
 function prime() {                         // 손이 닿는 순간 음악을 미리 깨워 둔다. 손을 뗄 때 바로 나오게 하기 위해서다
   if (primed || done) return;

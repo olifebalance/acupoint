@@ -16,6 +16,8 @@
   --dim:rgba(243,234,211,.74);
   --line:rgba(243,234,211,.5);
   --veil:rgba(14,21,36,.6);
+  --card:#131C30;       /* 카드 바탕: 바탕색보다 한 단계 밝은 남색 */
+  --shade:#0A101C;      /* 영상이 뜨기 전의 칸: 바탕색보다 한 단계 어두운 값 */
   --sans:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --logo:Unbounded,Pretendard,system-ui,sans-serif;
   /* 크기와 간격의 기준. 뜻과 쓰는 곳은 DESIGN.md 에 적었다. 새 값을 만들지 말고 여기서 골라 쓴다 */
@@ -182,34 +184,35 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--
 .works{max-width:1080px;margin:0 auto;padding-block:var(--s16) var(--s6);display:flex;flex-direction:column;gap:var(--s5);scroll-margin-top:var(--s16)}
 .works .eyebrow{animation:none;color:var(--cream)}
 .works h2{margin:0 0 var(--s4);font-weight:900;font-size:var(--fs-d2);line-height:1.1;letter-spacing:-.04em}
-.works-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s16) var(--s5)}
-/* 카드에는 바탕을 칠한다. 용이 카드 뒤로 숨는다 */
-.wk{display:flex;flex-direction:column;min-width:0;border-radius:var(--r-md);overflow:hidden;background:#131c30;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-/* 좁은 화면: 카드를 좌우로 번갈아 비켜 놓는다. 비운 자리로 뒤에 있는 용이 보인다 */
-@media (max-width:599px){.wk:nth-child(odd){margin-right:16vw}.wk:nth-child(even){margin-left:16vw}}
-.wk-shot{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:var(--r-md);overflow:hidden;background:#0a101c;transition:scale .12s ease-out}
+.works-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s10) var(--s5)}
+/* 카드는 줄을 맞춘다: 같은 줄의 카드는 높이가 같고, 단추는 카드 바닥에 온다. 카드에는 바탕을 칠한다 */
+.wk{display:flex;flex-direction:column;min-width:0;border-radius:var(--r-md);overflow:hidden;background:var(--card);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.wk-shot{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:var(--r-md);overflow:hidden;background:var(--shade);transition:scale .12s ease-out}
 .wk .wk-shot{border-radius:0}
 .wk-shot:active{scale:.98}
 .wk-shot:focus-visible{outline-offset:-3px}
 .wk-shot img,.wk-shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .wk-shot video{opacity:0;transition:opacity .3s}
 .wk-shot.is-live video{opacity:1}
-/* 세로 영상: 위아래를 자르지 않는다. 남는 양옆은 같은 그림을 흐리게 깔아 채운다 */
-.wk-shot.is-tall{background:var(--still) center/cover}
-.wk-shot.is-tall::before{content:"";position:absolute;inset:0;background:rgba(14,21,36,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+/* 세로 영상: 위아래를 자르지 않는다. 남는 양옆은 같은 그림을 흐리고 어둡게 깔아 채운다(한 번만 그려지는 가벼운 방식) */
+.wk-shot.is-tall::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover;filter:blur(16px) brightness(.5)}
 .wk-shot.is-tall img,.wk-shot.is-tall video{object-fit:contain}
 @media (max-width:599px){.wk-shot.is-tall{aspect-ratio:4/5}}
 /* 「크게 보기」는 오른쪽 위에 둔다. 아래쪽에는 영상 자막이 지나간다 */
 .wk-more{position:absolute;right:var(--s3);top:var(--s3);display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-pill);
   background:rgba(14,21,36,.66);font-weight:800;font-size:var(--fs-label)}
 .wk-more::before{content:"";border-left:8px solid currentColor;border-block:5px solid transparent}
-.wk-cap{display:flex;flex-direction:column;gap:var(--s2);align-items:flex-start;padding:var(--s4) var(--s4) var(--s5)}
+.wk-cap{flex:1;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4) var(--s4) var(--s4)}
 .wk-cap h3{margin:0;font-weight:900;font-size:var(--fs-strong);letter-spacing:-.02em;line-height:1.3}
 .wk-cap p{margin:0;font-size:var(--fs-small);line-height:1.6}
+.wk-cap .wk-heart{margin:var(--s1) 0 var(--s3)}
 .wk-desc{color:var(--dim)}
+.wk-heart{padding-top:var(--s3);border-top:1px solid rgba(243,234,211,.16)}
 .wk-heart span,.viewer-heart span{display:block;font-weight:800;font-size:var(--fs-label);letter-spacing:.04em;color:var(--dim)}
 .wk-heart b,.viewer-heart b{font-weight:800}
-.wk-link{margin-top:var(--s2);min-height:var(--tap);font-size:var(--fs-small)}
+/* 단추: 카드 바닥에, 카드 폭 가득. 글 길이가 달라도 줄이 맞는다. 화살표는 새 창으로 열린다는 표시 */
+.wk-link{margin-top:auto;min-height:var(--tap);font-size:var(--fs-small);justify-content:center;background:transparent}
+.wk-link::after,#viewerLink::after{content:"↗";margin-left:var(--s2);font-weight:400;opacity:.7}
 .works-note{margin:0;font-size:var(--fs-fine);line-height:1.6;color:rgba(243,234,211,.55)}
 @media (hover:hover){.wk-shot:hover .wk-more{background:var(--cream);color:var(--navy)}}
 @media (min-width:600px){.works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s10) var(--s5)}}

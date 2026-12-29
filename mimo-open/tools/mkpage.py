@@ -5,7 +5,7 @@ import re, sys, pathlib
 r = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda f: (r / f).read_text(encoding="utf-8")
 body = re.search(r"<body>(.*)</body>", rd("index.html"), re.S).group(1)
-for src in ("assets/shutter/meta.js", "assets/shutter-mimo/meta.js", "app.js", "sections.js"):
+for src in ("assets/shutter/meta.js", "assets/shutter-mimo/meta.js", "app.js", "stores.js", "sections.js"):
     tag = f'<script src="{src}"></script>'
     assert tag in body
     body = body.replace(tag, "<script>\n" + rd(src) + "</script>")
