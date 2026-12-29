@@ -86,3 +86,8 @@ PC처럼 넓은 화면에서는 영상 양옆에 큰 글자가 나온다. 왼쪽
 - 한 화면에 주역은 셔터 하나. 지나가는 글자 띠 없음.
 - `prefers-reduced-motion`이면 화면이 커지는 움직임 없이 바뀐다.
 - 금액, 후기, 실적 표현 없음.
+
+## 열려 있는 주소
+
+- 주소: https://olifebalance.github.io/studio/ (저장소 `olifebalance/studio`, 가지 `gh-pages`가 그대로 나온다. `main`에도 같은 내용을 둔다)
+- 올리는 법: 이 폴더의 `index.html`, `style.css`, `app.js`, `sections.js`, `assets/`, `fonts/`를 그 저장소에 복사해 `main`과 `gh-pages` 두 가지에 올린다. `tools/`, 문서는 올리지 않는다.
