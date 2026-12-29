@@ -165,7 +165,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
 /* ═════ 첫 화면 아래 ═════ */
 .top>*{pointer-events:auto}
-html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,rgba(14,21,36,.94) 30%,rgba(14,21,36,0))}
+/* 머리글 바탕: 로고와 단추 높이까지는 진하게 덮고, 그 아래 여백에서만 옅어진다. 지나가는 내용이 로고 밑으로 비치지 않는다 */
+html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--deep) calc(100% - var(--s8)),rgba(14,21,36,0))}
 .lead,.sec,.foot,.fineprint{padding-left:var(--gut-l);padding-right:var(--gut-r)}
 .lead,.sec-head{display:flex;flex-direction:column;gap:var(--s4)}
 .lead{padding-block:var(--s24) var(--s12);max-width:1080px;margin:0 auto}
@@ -230,7 +231,8 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,rgba(1
 .sheet-kicker{margin:0 0 var(--s2);font-weight:800;font-size:var(--fs-label);letter-spacing:.14em;color:rgba(29,42,71,.62)}
 .sheet-title{margin:0;font-weight:900;font-size:var(--fs-d3);letter-spacing:-.035em;line-height:1.15}
 .sheet-sub{margin:var(--s2) 0 0;font-size:var(--fs-body);color:rgba(29,42,71,.78)}
-.stamp{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;border:2.5px solid var(--point);color:var(--point);
+/* 도장: 폰의 글자 크기 설정이 커져도 글자가 갈라지지 않게 줄바꿈을 막고, 동그라미가 글자를 따라 커지게 한다 */
+.stamp{flex:none;display:grid;place-items:center;box-sizing:border-box;min-width:5.1em;aspect-ratio:1;padding:0 .25em;white-space:nowrap;border-radius:50%;border:2.5px solid var(--point);color:var(--point);
   font-family:var(--logo);font-weight:900;font-size:var(--fs-fine);letter-spacing:.04em;rotate:-12deg;opacity:.9}
 .sheet-rows{margin:0;display:flex;flex-direction:column}
 .sheet-rows>div{display:grid;grid-template-columns:5.6em 1fr;gap:var(--s3);padding:var(--s4) 0;border-bottom:1px dashed rgba(29,42,71,.3)}
