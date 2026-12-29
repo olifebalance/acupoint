@@ -303,5 +303,8 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--
 .foot p{margin:0;font-size:var(--fs-body);color:var(--dim)}
 .foot-sub{font-size:var(--fs-fine)!important}
 .foot a{margin-top:var(--s3);font-size:var(--fs-fine);text-underline-offset:3px}
+.foot-biz{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid rgba(243,234,211,.12);align-self:stretch;display:flex;flex-direction:column;gap:var(--s1)}
+.foot .foot-biz p{font-size:var(--fs-fine);line-height:1.7;color:rgba(243,234,211,.62)}
+.foot-biz span{opacity:.5;margin:0 .15em}
 .foot-links{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin-top:var(--s3)}
 .foot-links a{margin-top:0;min-height:var(--tap);display:inline-flex;align-items:center;font-size:var(--fs-small)}
