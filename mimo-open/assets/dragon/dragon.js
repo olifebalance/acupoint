@@ -1,5 +1,9 @@
 /* 미모 스튜디오 종이 용(영상결 제작). three.js r128 필요. #dragonBack, #dragonFront 두 캔버스와 assets/dragon/ 의 dragon.bin, paper.jpg, grain.jpg를 쓴다.
-   사이트에 옮기며 바꾼 곳은 세 가지뿐이다: 캔버스 이름, 파일 자리(BASE), 셔터가 올라갈 때까지 기다리기(window.DRAGON_HOLD). 용의 모양과 비행은 그대로다. */
+   사이트에 옮기며 바꾼 곳(코드결). 용의 모양과 비행은 그대로다.
+   1) 캔버스 이름  2) 파일 자리(BASE)  3) 셔터가 올라갈 때까지 기다리기(window.DRAGON_HOLD)
+   4) 떠다니는 전단지 46장을 가렸다(미모 지시, 2026-12-30). 되살리려면 drift.visible=false 를 지운다
+   5) 그리기 쉬기: 용이 나오기 전(셔터가 닫힌 동안)과 window.DRAGON_PAUSE 가 참인 동안(영상을 크게 볼 때)은 그리지 않는다
+   6) 미리 준비(warm): 셔터 뒤에서 한 번 그려 셰이더와 그림을 올려 둔다. 셔터가 열리는 순간에 몰리던 일을 앞으로 당긴 것이다 */
 (()=>{
 const BASE='assets/dragon/';
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -22,7 +26,7 @@ const rim=new T.DirectionalLight('#3ff5d0',.5);rim.position.set(-6,2,-5);scene.a
 
 const inst=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;scene.add(o);return o};
 const sheet=new T.PlaneGeometry(1,1,2,3);{const a=sheet.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,.22*Math.sin((a.getY(i)+.5)*2.6));sheet.computeVertexNormals()}
-const drift=inst(sheet,mat({map:wrapT}),46);for(let i=0;i<46;i++)drift.setColorAt(i,PAL[Math.floor(rnd()*PAL.length)]);
+const drift=inst(sheet,mat({map:wrapT}),46);for(let i=0;i<46;i++)drift.setColorAt(i,PAL[Math.floor(rnd()*PAL.length)]);drift.visible=false;
 const dr=Array.from({length:46},()=>({x:rnd()*2-1,y:rnd(),z:-5+rnd()*5.5,s:.5+rnd()*.6,v:.03+rnd()*.04,a:rnd()*6}));
 
 /* 포르테가 만든 용: 곧게 편 몸을 꼭짓점마다 비행 경로에 얹어 휜다 */
@@ -110,12 +114,13 @@ const frame=now=>{now/=1e3;const dt=Math.min(.05,now-pt);pt=now;if(!ready)t0=now
     if(i){b.set(0,.72,.7);b.addScaledVector(tn,-b.dot(tn));up.addScaledVector(b,.12*Math.min(1,i/12)).normalize()}sd.copy(up).cross(tn);
     pd.set([smp[i].x,smp[i].y,smp[i].z,1],i*4);pd.set([sd.x,sd.y,sd.z,0],(NS+i)*4);pd.set([up.x,up.y,up.z,0],(NS*2+i)*4)}
   path.needsUpdate=true;uni.T1.value=T1;uni.U.value=U;uni.pop.value=T1>1.1?pop:0;uni.HW.value=HW;
-  dr.forEach((d,i)=>{const k=(10-d.z)/10,Y=1.2-((d.y+t*d.v+scrollY*.00006*(6+d.z))%1)*2.4;pos.set((d.x*1.15+Math.sin(t*.4+d.a)*.08)*HW*k,Y*HH*k,d.z);e1.set(t*.5+d.a,t*.35+d.a*2,Math.sin(t*.6+d.a));m4.compose(pos,q1.setFromEuler(e1),sc.setScalar(S*.42*d.s));drift.setMatrixAt(i,m4)});
-  drift.instanceMatrix.needsUpdate=true;
+  if(drift.visible){dr.forEach((d,i)=>{const k=(10-d.z)/10,Y=1.2-((d.y+t*d.v+scrollY*.00006*(6+d.z))%1)*2.4;pos.set((d.x*1.15+Math.sin(t*.4+d.a)*.08)*HW*k,Y*HH*k,d.z);e1.set(t*.5+d.a,t*.35+d.a*2,Math.sin(t*.6+d.a));m4.compose(pos,q1.setFromEuler(e1),sc.setScalar(S*.42*d.s));drift.setMatrixAt(i,m4)});
+  drift.instanceMatrix.needsUpdate=true;}
   R.forEach((r,i)=>{r.clear();if(i){swap(1);r.render(scene,cam);swap(0);r.clearDepth()}r.render(scene,cam)})};
 /* 느린 휴대폰이면 선명도를 한 단계씩 낮춘다 */
 const pace=dt=>{slow+=dt;if(++cnt===50){if(slow/cnt>.03&&PR>.9){PR*=.82;size()}slow=cnt=0}};
-fetch(BASE+'dragon.bin').then(r=>r.arrayBuffer()).then(b=>{build(b);const go=()=>paperT.image&&grainT.image&&!window.DRAGON_HOLD?(ready=1):setTimeout(go,60);go()});
-if(still){const w=setInterval(()=>{if(ready){clearInterval(w);for(let i=0;i<60;i++)frame(pt*1e3+50)}},100);addEventListener('scroll',()=>{for(let i=0;i<40;i++)frame(pt*1e3+50)},{passive:true})}else{const loop=n=>{if(!document.hidden){const p=pt;frame(n);if(ready&&n/1e3-t0>4)pace(Math.min(.2,n/1e3-p))}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const warm=()=>{const n=performance.now();ready=1;t0=n/1e3-9;pt=n/1e3-.016;frame(n);ready=0;first=true;R.forEach(r=>r.clear())};
+fetch(BASE+'dragon.bin').then(r=>r.arrayBuffer()).then(b=>{build(b);let warmed=0;const go=()=>{if(paperT.image&&grainT.image){if(!window.DRAGON_HOLD)return ready=1;if(!warmed){warmed=1;warm()}}setTimeout(go,60)};go()});
+if(still){const w=setInterval(()=>{if(ready){clearInterval(w);for(let i=0;i<60;i++)frame(pt*1e3+50)}},100);addEventListener('scroll',()=>{for(let i=0;i<40;i++)frame(pt*1e3+50)},{passive:true})}else{let off=1;const loop=n=>{if(document.hidden||window.DRAGON_PAUSE||!ready){off=1;if(!ready)t0=pt=n/1e3}else{if(off){off=0;pt=n/1e3-.016}const p=pt;frame(n);if(n/1e3-t0>4)pace(Math.min(.2,n/1e3-p))}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 
 })();

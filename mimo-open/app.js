@@ -232,7 +232,7 @@ function open() {
   else tween(1, 720 + 1080 * (1 - p), enter, easeHeavy);
 }
 function enter() {                        // 가게 안으로 들어간다. 이때부터 전단지가 모여 용이 된다
-  window.DRAGON_HOLD = false;
+  window.DRAGON_HOLD = false; window.DRAGON_PAUSE = false;
   if (reduce) {
     front.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => { front.hidden = true; unlock(); };
     return;
@@ -263,6 +263,7 @@ sound.addEventListener('click', () => {
   syncSound();
 });
 $('reset').addEventListener('click', () => {
+  window.DRAGON_PAUSE = true;              // 셔터가 다시 닫혀 있는 동안 용은 그리기를 쉰다
   music.pause(); try { music.currentTime = 0; } catch (e) {}
   title.hidden = true; top.hidden = true;
   front.getAnimations().forEach(a => a.cancel());

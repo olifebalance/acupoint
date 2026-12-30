@@ -63,6 +63,7 @@ function openWork(w) {
   viewer.classList.toggle('is-tall', !!w.tall);
   vv.poster = still(w); vWait.hidden = false;
   cards.forEach(c => c.v.pause());
+  window.DRAGON_PAUSE = true;                      // 영상을 크게 보는 동안 용은 그리기를 쉰다
   viewer.showModal();
   if (ranged) playBig(w, big(w));                  // 누른 동작 안에서 바로 틀어야 폰에서 소리가 난다
   else probe().then(() => ranged ? playBig(w, big(w)) : whole(w).then(u => playBig(w, u)));
@@ -71,22 +72,43 @@ vv.addEventListener('playing', () => { vWait.hidden = true; });
 viewer.addEventListener('close', () => {           // 닫기 단추, 바깥 누르기, Esc 모두 여기로 온다
   cur = null;
   vv.pause(); vv.removeAttribute('src'); vv.load();
-  cards.forEach(c => { if (c.vis) c.v.play().catch(() => {}); });
+  window.DRAGON_PAUSE = false;
+  pick();
 });
 $('viewerClose').addEventListener('click', () => viewer.close());
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 function syncWorks() { if (cur) vv.muted = muted; }
 
 const cards = [];
-const inSight = new IntersectionObserver(es => es.forEach(e => {
-  const c = cards[e.target.dataset.i];
-  c.vis = e.isIntersecting;
-  if (!c.vis) { c.v.pause(); return; }
-  probe();
+const MAX_LIVE = 2;                                // 미리보기는 한 번에 두 개까지만 돈다. 여러 개가 같이 돌면 폰과 노트북이 버벅인다
+function pick() {                                  // 화면 가운데에 가까운 카드부터 튼다
   if (reduce || cur) return;                       // 움직임 줄이기를 켠 기기에서는 사진만 보인다
-  load(c.v, small(c.w));
-  if (c.v.readyState >= 2) c.v.play().catch(() => {});
-}), { threshold: 0.5 });
+  const mid = innerHeight / 2;
+  cards.filter(c => c.vis)
+    .map(c => { const r = c.el.getBoundingClientRect(); return [Math.abs((r.top + r.bottom) / 2 - mid), c]; })
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([, c], i) => {
+      c.live = i < MAX_LIVE;
+      if (!c.live) { c.v.pause(); return; }
+      load(c.v, small(c.w));
+      if (c.v.readyState >= 2) c.v.play().catch(() => {});
+    });
+}
+const inSight = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const c = cards[e.target.dataset.i];
+    c.vis = e.isIntersecting;
+    if (!c.vis) { c.live = false; c.v.pause(); }
+  });
+  if (cards.some(c => c.vis)) probe();
+  pick();
+}, { threshold: 0.5 });
+let picking = false;
+addEventListener('scroll', () => {                 // 보이는 카드가 셋 이상일 때만, 내리는 동안 가운데 카드로 바꿔 튼다
+  if (picking || cards.filter(c => c.vis).length <= MAX_LIVE) return;
+  picking = true;
+  requestAnimationFrame(() => { picking = false; pick(); });
+}, { passive: true });
 // 영상 칸: 대표 사진 위에 미리보기가 돌고, 누르면 크게 본다
 function shot(w) {
   const el = document.createElement('button');
@@ -94,9 +116,9 @@ function shot(w) {
   el.setAttribute('aria-label', `${w.name} 영상 크게 보기`);
   el.innerHTML = `<img src="${still(w)}" alt="" loading="lazy"><video muted playsinline loop preload="none"></video><span class="wk-more" aria-hidden="true">크게 보기</span>`;
   if (w.tall) { el.classList.add('is-tall'); el.style.setProperty('--still', `url(${still(w)})`); }
-  const v = el.querySelector('video'), c = { w, v, vis: false };
+  const v = el.querySelector('video'), c = { w, v, el, vis: false, live: false };
   v.muted = true;
-  v.addEventListener('canplay', () => { if (c.vis && !cur) v.play().catch(() => {}); });
+  v.addEventListener('canplay', () => { if (c.live && !cur) v.play().catch(() => {}); });
   v.addEventListener('playing', () => el.classList.add('is-live'));
   el.addEventListener('click', () => openWork(w));
   cards.push(c);
