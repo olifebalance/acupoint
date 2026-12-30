@@ -2,6 +2,8 @@
    사이트에 옮기며 바꾼 곳(코드결). 용의 모양과 비행은 그대로다.
    1) 캔버스 이름  2) 파일 자리(BASE)  3) 셔터가 올라갈 때까지 기다리기(window.DRAGON_HOLD)
    4) 떠다니는 전단지 46장을 뺐다(미모 지시, 2026-12-30)
+   8) data-dragon-hold 가 붙은 칸(「미모가 만들어 드리는 것」)이 지나가는 동안에는 용이 나아가지 않는다. 칸을 새로 넣어도
+      그 아래 글과 용이 만나는 자리가 전과 같게 하려는 것이다(영상결 요청, 2026-12-30). 길과 멈추는 자리 값은 그대로다
    7) 커서 반응(마우스를 쓰는 화면에서만, 미모 지시 2026-12-30): 전단지 한 장이 커서를 따라다니고(fine, fl),
       용이 머리를 커서 쪽으로 조금 내밀며(rc) 가까우면 입을 벌린다(nr). 전단지는 첫 화면에서만 나온다(30% 넘게 내리면 빠르게 사라진다). 글, 단추 위에서는 숨는다.
       터치와 '움직임 줄이기'에서는 꺼진다. 비행 길과 멈추는 자리는 그대로다
@@ -92,7 +94,9 @@ const ptr={x:0,y:0,t:-9,m:0,on:0};for(const k of['pointermove','pointerdown'])ad
   ptr.m=fine&&e.pointerType==='mouse';ptr.on=!(e.target.closest&&e.target.closest('a,button,input,textarea,select,label,dialog,h1,h2,h3,p,ul,ol,dl,form,article,video,img,.est,.flyer'))},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{ptr.t=-9});const rc={x:0,y:0};let nr=0;
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x),bk=x=>{x=Math.min(1,Math.max(0,x))-1;return 1+2.2*x*x*x+1.2*x*x};
-const goal=()=>{const m=document.documentElement.scrollHeight-innerHeight,p=m>0?Math.min(1,Math.max(0,scrollY/m)):0,k=p*(stops.length-1),i=Math.min(stops.length-2,k|0);return stops[i]+(stops[i+1]-stops[i])*(.25*(k-i)+.75*ez(k-i))};
+const hold=document.querySelector('[data-dragon-hold]');
+const goal=()=>{let m=document.documentElement.scrollHeight-innerHeight,y=scrollY;if(hold){const h=hold.offsetHeight,a=Math.max(0,hold.getBoundingClientRect().top+scrollY-innerHeight);y-=Math.min(h,Math.max(0,y-a));m-=h}
+  const p=m>0?Math.min(1,Math.max(0,y/m)):0,k=p*(stops.length-1),i=Math.min(stops.length-2,k|0);return stops[i]+(stops[i+1]-stops[i])*(.25*(k-i)+.75*ez(k-i))};
 let cur=goal(),spd=0,t0=performance.now()/1e3,pt=t0;const Q=new T.Quaternion(),m4=new T.Matrix4(),q1=new T.Quaternion(),e1=new T.Euler();
 const RN=NS*2,C=Array.from({length:RN+1},()=>V()),a=V(),b=V(),tn=V(),up=V(),sd=V(),pos=V(),x=V(),y=V(),z=V(),sc=V(),hz=V(),smp=Array.from({length:NS},()=>V());let hx={x:0,y:0};
 let first=true,t9=0,slow=0,cnt=0;
@@ -103,7 +107,7 @@ const frame=now=>{now/=1e3;const dt=Math.min(.05,now-pt);pt=now;if(!ready)t0=now
   at(h+.3,a);tn.copy(a).sub(at(h-.3,b)).normalize();
   const look=now-ptr.t<4,lx=look?ptr.x:Math.sin(t*.5)*.25,ly=look?ptr.y:-.05+Math.sin(t*.37)*.12;
   /* 커서 쪽으로 머리 내밀기: 길에서 벗어나는 거리에 한계를 둔다. 빨리 내릴 때는 길을 따른다. 첫 화면에서만 내민다. 그 아래(글과 카드가 있는 곳)에서는 고개와 눈만 돌린다 */
-  if(fine){const kz=(10-head.position.z)/10,dx=ptr.x*HW*kz-head.position.x,dy=ptr.y*HH*kz-head.position.y,dl=Math.hypot(dx,dy)||1,on=look&&ptr.m&&T1>2.6,m=on?Math.min(dl*.42,.95*S)*(1-fast)*(1-ez(Math.abs(cur-stops[0])/(.25*(stops[1]-stops[0])))):0,e=1-Math.exp(-dt*2.6);
+  if(fine){const kz=(10-head.position.z)/10,dx=ptr.x*HW*kz-head.position.x,dy=ptr.y*HH*kz-head.position.y,dl=Math.hypot(dx,dy)||1,on=look&&ptr.m&&T1>2.6&&scrollY<innerHeight*.5,m=on?Math.min(dl*.42,.95*S)*(1-fast)*(1-ez(Math.abs(cur-stops[0])/(.25*(stops[1]-stops[0])))):0,e=1-Math.exp(-dt*2.6);
     rc.x+=(dx/dl*m-rc.x)*e;rc.y+=(dy/dl*m-rc.y)*e;head.position.x+=rc.x;head.position.y+=rc.y;nr+=((on?ez((2.7*S-(dl-m))/(1.3*S)):0)-nr)*(1-Math.exp(-dt*5))}
   a.set(lx*HW*.9,ly*HH*.9,8.5).sub(head.position).normalize();z.copy(tn).multiplyScalar(.12+.75*fast).addScaledVector(a,.88-.45*fast).normalize();
   x.set(0,1,0).cross(z).normalize();y.copy(z).cross(x);m4.makeBasis(x,y,z);q1.setFromRotationMatrix(m4);e1.set(.1,0,Math.sin(t*.9)*.07-tn.x*.22*fast);q1.multiply(Q.setFromEuler(e1));if(first){head.quaternion.copy(q1);first=false}else head.quaternion.slerp(q1,1-Math.exp(-dt*7));

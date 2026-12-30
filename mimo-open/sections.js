@@ -168,6 +168,8 @@ function showSheet(k) {
 }
 document.querySelectorAll('.est-tab').forEach(t => t.addEventListener('click', () => showSheet(t.dataset.k)));
 showSheet('film');
+// 「미모가 만들어 드리는 것」의 칸을 누르면 견적 안내로 내려가며 같은 항목이 열린다
+document.querySelectorAll('.make-card').forEach(a => a.addEventListener('click', () => showSheet(a.dataset.k)));
 
 /* ───── 미모 소개: 이음의 현재 사이트와 같은 순서. 인사 → 질문 → 손짓(손끝에서 케이크 영상) ───── */
 const film = $('mimoFilm'), mv = $('mimoVideo'), cake = $('cake'), cv = $('cakeVideo'), cap = $('mimoCap'), offer = $('mimoOffer');
