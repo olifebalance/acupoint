@@ -53,9 +53,14 @@ function playBig(w, url) {
   const pr = vv.play();
   if (pr) pr.catch(() => {});                      // 막히면 영상의 재생 단추를 눌러서 본다
 }
+// 이름을 적고, 작품 제목이 있으면 그 아래에 작게 붙인다
+function named(h, w) {
+  h.textContent = w.name;
+  if (w.title) { h.append(' '); const t = document.createElement('span'); t.className = 'wk-title'; t.textContent = w.title; h.appendChild(t); }
+}
 function openWork(w) {
   cur = w;
-  $('viewerBy').textContent = w.name;
+  named($('viewerBy'), w);
   $('viewerDesc').textContent = w.desc || ''; $('viewerDesc').hidden = !w.desc;
   $('viewerHeart').hidden = !w.heart; $('viewerHeart').querySelector('b').textContent = w.heart || '';
   const link = $('viewerLink');
@@ -130,7 +135,7 @@ STORES.forEach(w => {
   el.className = 'wk';
   el.innerHTML = `<div class="wk-cap"><h3></h3><p class="wk-desc"></p><p class="wk-heart"><span>담은 마음</span><b></b></p><a class="btn wk-link" target="_blank" rel="noopener"></a></div>`;
   el.prepend(shot(w));
-  el.querySelector('h3').textContent = w.name;
+  named(el.querySelector('h3'), w);
   el.querySelector('.wk-desc').textContent = w.desc;
   el.querySelector('.wk-heart b').textContent = w.heart;
   const a = el.querySelector('a'); a.textContent = w.button; a.href = w.link; a.setAttribute('aria-label', `${w.button} (새 창)`);
