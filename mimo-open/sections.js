@@ -20,7 +20,7 @@ function load(el, url) {
 function start(v, wantSound) {
   v.muted = !wantSound;
   const pr = v.play();
-  if (pr) pr.catch(() => { v.muted = true; v.play().catch(() => {}); });
+  if (pr) pr.catch(e => { if (e && e.name === 'NotAllowedError') { v.muted = true; v.play().catch(() => {}); } });   // 소리가 막혔을 때만 소리 없이 튼다. 다른 영상으로 바뀌어 끊긴 것(AbortError)은 그냥 둔다
 }
 
 /* ───── 스토어 카드와 여는 영상 ─────
@@ -171,25 +171,43 @@ showSheet('film');
 
 /* ───── 미모 소개: 이음의 현재 사이트와 같은 순서. 인사 → 질문 → 손짓(손끝에서 케이크 영상) ───── */
 const film = $('mimoFilm'), mv = $('mimoVideo'), cake = $('cake'), cv = $('cakeVideo'), cap = $('mimoCap'), offer = $('mimoOffer');
-const clip = n => `assets/mimo/mimo-${n}.mp4`;
+const clip = n => `assets/mimo/mimo-${n}${n === 'idle' ? '' : '-cut'}.mp4`;   // 인사·질문·손짓은 앞을 잘라 낸 파일(-cut)을 쓴다. 원본은 같은 폴더에 그대로 있다
 const STEPS = [
-  { clip: 'welcome', cap: 'Welcome.', lead: 1.5, voice: true },                 // lead: 목소리가 시작되는 지점으로 건너뛴다
-  { clip: 'question', cap: 'What can I do for you?', lead: 0.9, voice: true },
-  { clip: 'hand', cap: '', lead: 0, voice: false },
+  { clip: 'welcome', cap: 'Welcome.', voice: true },
+  { clip: 'question', cap: 'What can I do for you?', voice: true },
+  { clip: 'hand', cap: '', voice: false },
 ];
-const HAND_CONTACT = 2.0, HAND_PLAY = 2.65;   // 손끝이 닿는 시각, 케이크가 재생되는 시각(초)
+const HAND_CONTACT = 1.55, HAND_PLAY = 2.20;   // 손끝이 닿는 시각, 케이크가 재생되는 시각(초). 자른 파일 기준
+// 소개 칸이 화면에 들어오기 전에 세 영상을 받아 둔다. 누른 뒤에 받기 시작하면 한 박자 늦는다.
+// 쓰는 순서대로 하나씩 받는다(한꺼번에 받으면 느린 망에서 첫 인사가 밀린다)
+const got = {}, ORDER = ['welcome', 'question', 'hand'];
+let asking = '', stopAsk = null, preOn = false;
+function pre() {
+  if (!preOn || asking) return;
+  const n = ORDER.find(k => !got[k]);
+  if (!n) return;
+  asking = n; stopAsk = new AbortController();
+  fetch(clip(n), { signal: stopAsk.signal }).then(r => r.ok ? r.blob() : Promise.reject())
+    .then(b => { got[n] = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); asking = ''; pre(); })
+    .catch(e => { asking = ''; if (!e || e.name !== 'AbortError') preOn = false; });   // 받다 실패하면 그만둔다. 누르면 주소에서 바로 튼다
+}
+new IntersectionObserver((es, o) => {
+  if (!es[0].isIntersecting) return;
+  o.disconnect(); preOn = true; pre();
+}, { rootMargin: '120% 0px' }).observe(film);
 let step = 0, now = 'idle', seen = false, hraf = 0;
 
 function stopCake() { cancelAnimationFrame(hraf); cv.pause(); cake.hidden = true; cake.classList.remove('is-on'); }
 function idle() {
   now = 'idle'; cap.textContent = '';
   mv.loop = true; mv.src = clip('idle'); start(mv, false);
+  pre();
 }
 function act(i) {
   const st = STEPS[i]; step = (i + 1) % STEPS.length; now = st.clip;
   stopCake(); offer.classList.remove('is-on'); cap.textContent = st.cap;
-  mv.loop = false; mv.src = clip(st.clip);
-  if (st.lead) mv.addEventListener('loadedmetadata', () => { try { mv.currentTime = st.lead; } catch (e) {} }, { once: true });
+  if (!got[st.clip] && asking) stopAsk.abort();   // 아직 못 받았으면 받던 것을 멈추고 주소에서 바로 튼다(둘이 같이 받으면 더 늦다). 나머지는 쉬는 동작으로 돌아갈 때 이어 받는다
+  mv.loop = false; mv.src = got[st.clip] || clip(st.clip);
   start(mv, st.voice && !muted);
   if (st.clip === 'hand') {
     load(cv, 'assets/mimo/cake.mp4');

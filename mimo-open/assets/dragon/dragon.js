@@ -3,7 +3,7 @@
    1) 캔버스 이름  2) 파일 자리(BASE)  3) 셔터가 올라갈 때까지 기다리기(window.DRAGON_HOLD)
    4) 떠다니는 전단지 46장을 뺐다(미모 지시, 2026-12-30)
    7) 커서 반응(마우스를 쓰는 화면에서만, 미모 지시 2026-12-30): 전단지 한 장이 커서를 따라다니고(fine, fl),
-      용이 머리를 커서 쪽으로 조금 내밀며(rc) 가까우면 입을 벌린다(nr). 전단지는 글, 단추, 카드 위에서는 숨고 빈 바탕에서만 보인다.
+      용이 머리를 커서 쪽으로 조금 내밀며(rc) 가까우면 입을 벌린다(nr). 전단지는 첫 화면에서만 나온다(30% 넘게 내리면 빠르게 사라진다). 글, 단추 위에서는 숨는다.
       터치와 '움직임 줄이기'에서는 꺼진다. 비행 길과 멈추는 자리는 그대로다
    5) 그리기 쉬기: 용이 나오기 전(셔터가 닫힌 동안)과 window.DRAGON_PAUSE 가 참인 동안(영상을 크게 볼 때)은 그리지 않는다
    6) 미리 준비(warm): 셔터 뒤에서 한 번 그려 셰이더와 그림을 올려 둔다. 셔터가 열리는 순간에 몰리던 일을 앞으로 당긴 것이다 */
@@ -124,7 +124,7 @@ const frame=now=>{now/=1e3;const dt=Math.min(.05,now-pt);pt=now;if(!ready)t0=now
   path.needsUpdate=true;uni.T1.value=T1;uni.U.value=U;uni.pop.value=T1>1.1?pop:0;uni.HW.value=HW;
   if(drift.visible){const zf=4.6,k=(10-zf)/10,tx=ptr.x*HW*k+.22*S,ty=ptr.y*HH*k-.26*S,e=1-Math.exp(-dt*9),ox=fl.x,oy=fl.y;
     if(fl.s<.02&&!(look&&ptr.m)){fl.x=tx;fl.y=ty}else{fl.x+=(tx-fl.x)*e;fl.y+=(ty-fl.y)*e}
-    fl.vx+=((fl.x-ox)/Math.max(dt,.004)-fl.vx)*.2;fl.vy+=((fl.y-oy)/Math.max(dt,.004)-fl.vy)*.2;fl.s+=((look&&ptr.m&&ptr.on&&T1>2.6?1:0)-fl.s)*(1-Math.exp(-dt*7));
+    fl.vx+=((fl.x-ox)/Math.max(dt,.004)-fl.vx)*.2;fl.vy+=((fl.y-oy)/Math.max(dt,.004)-fl.vy)*.2;const top1=scrollY<innerHeight*.3;fl.s+=((top1&&look&&ptr.m&&ptr.on&&T1>2.6?1:0)-fl.s)*(1-Math.exp(-dt*(top1?7:20)));
     const w=.22+.5*Math.min(1,Math.hypot(fl.vx,fl.vy)/5),vx=Math.max(-1,Math.min(1,fl.vx/6)),vy=Math.max(-1,Math.min(1,fl.vy/6));
     pos.set(fl.x,fl.y+Math.sin(t*2.3)*.025*S,zf);e1.set(-.35+vy*.5+Math.sin(t*4.3)*w*.5,Math.sin(t*3.1+1)*w+vx*.7,-.2-vx*.45+Math.sin(t*2.7)*w*.3);
     m4.compose(pos,q1.setFromEuler(e1),sc.setScalar(Math.max(.0001,S*.25*fl.s)));drift.setMatrixAt(0,m4);drift.instanceMatrix.needsUpdate=true}
