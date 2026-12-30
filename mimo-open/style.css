@@ -209,19 +209,21 @@ html.open .top{padding-bottom:var(--s8);background:linear-gradient(180deg,var(--
 .make-card:hover{border-color:var(--point);transform:translateY(-2px)}
 .make-card:focus-visible{outline:2px solid var(--point);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.make-card{transition:none}.make-card:hover{transform:none}}
-/* 실적 칸: 크림 바탕(용이 비치지 않게), 왼쪽 숫자와 오른쪽 문구. 색과 크기는 영상결 값 */
-.make-proof{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:var(--s8) var(--s6);border-radius:var(--r-md);background:#f3ead3;color:#0e1524}
+/* 실적 칸: 세 칸과 같은 바탕과 테두리로 작고 차분하게, 숫자만 민트(미모 지시, 영상결 값 2026-12-30). 누르는 칸이 아니라 화살표가 없다 */
+.make-proof{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:var(--s5) var(--s6);border:1px solid rgba(243,234,211,.16);border-radius:var(--r-md);background:rgba(14,21,36,.9);color:var(--cream)}
 .make-proof p{margin:0}
-.make-num-k{font-weight:800;font-size:var(--fs-body);line-height:1.5}
-.make-num-n{font-weight:900;font-size:clamp(52px,16vw,92px);line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
-.make-num-n em{font-style:normal;color:#d9581a}
-.make-num-n span{font-size:.42em;font-weight:800;letter-spacing:-.02em}
-.make-say{display:flex;flex-direction:column;gap:var(--s4)}
-.make-say-t{font-weight:800;font-size:20px;line-height:1.45;letter-spacing:-.02em;text-wrap:balance}
-.make-src{font-size:13px;line-height:1.6}
+.make-num{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.make-num-k{font-size:15px;font-weight:700;line-height:1.5}
+.make-num-n{font-weight:900;font-size:26px;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+.make-num-n em{font-style:normal;color:var(--mint)}
+.make-num-n span{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.make-say{display:flex;flex-direction:column;gap:6px}
+.make-say-t{font-size:16px;font-weight:500;line-height:1.55;text-wrap:balance}
+.make-src{font-size:13px;line-height:1.6;color:var(--dim)}
 @media (min-width:900px){
-  .make-proof{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s12);padding:var(--s10) var(--s12)}
-  .make-say-t{font-size:26px}
+  .make-proof{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--s10);padding:var(--s5) var(--s6)}
+  .make-num-n{font-size:30px}
+  .make-say-t{font-size:16px}
 }
 .sec{padding-block:var(--s24) var(--s6);max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s8)}
 
