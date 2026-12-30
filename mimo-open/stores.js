@@ -55,7 +55,7 @@ window.STORES = [
   { id: 'burger', name: '버거스테이지 (BURGER STAGE)', tall: true,
     desc: '번부터 통새우, 패티까지 한 겹씩 떠올랐다가 한 입으로 모이는 통새우칠리버거 광고',
     heart: '지금 당장 크게 한 입 베어 물고 싶은 마음',
-    button: '버거스테이지 오시는 길 보기', link: 'https://m.place.naver.com/restaurant/1012920351/home' },
+    button: '버거스테이지 오시는 길 보기', link: 'https://naver.me/IIdc9AJY' },
 ];
 
 /* 사이트를 여는 영상. 말머리 글 옆에 나온다. 파일은 위와 같은 세 개(ipgim.mp4, ipgim-s.mp4, ipgim.webp) */
