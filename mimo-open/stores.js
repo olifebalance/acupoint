@@ -52,7 +52,7 @@ window.STORES = [
     desc: '잿빛 세상에 초록 기름이 닿는 순간 식탁이 제 색을 찾는 올리브오일 광고',
     heart: '평범한 한 끼도 한 방울로 깨어나게 하고 싶은 마음',
     button: '초록 올리브오일 보러 가기', link: 'https://naver.me/xHE5xJlh' },
-  { id: 'burger', name: '버거스테이지 (BURGER STAGE)', tall: true,
+  { id: 'burger', name: '버거스테이지 수제버거 행궁본점', tall: true,
     desc: '번부터 통새우, 패티까지 한 겹씩 떠올랐다가 한 입으로 모이는 통새우칠리버거 광고',
     heart: '지금 당장 크게 한 입 베어 물고 싶은 마음',
     button: '버거스테이지 오시는 길 보기', link: 'https://naver.me/IIdc9AJY' },
