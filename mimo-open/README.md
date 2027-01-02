@@ -110,3 +110,13 @@ PC처럼 넓은 화면에서는 양옆 스토어의 간판에 MIMO가 하는 일
 
 - 주소: https://olifebalance.github.io/studio/ (저장소 `olifebalance/studio`, 가지 `gh-pages`가 그대로 나온다. `main`에도 같은 내용을 둔다)
 - 올리는 법: 이 폴더의 `index.html`, `style.css`, `app.js`, `stores.js`, `sections.js`, `assets/`, `fonts/`를 그 저장소에 복사해 `main`과 `gh-pages` 두 가지에 올린다. `tools/`, 문서는 올리지 않는다.
+
+## 링크 미리보기, 탭 아이콘, 검색용 파일 (2027-01-02)
+
+- `assets/og.jpg`: 카카오톡이나 인스타그램에 주소를 붙였을 때 나오는 그림(1200x630). 첫 화면을 그 크기로 찍고 단추와 안내 글만 가린 것이다. 첫 화면 글이나 용 모습을 바꾸면 다시 찍는다.
+- `favicon.ico`, `apple-touch-icon.png`: 탭과 홈 화면 아이콘. 로고 글꼴의 M 한 글자다. 로고가 정해지면 바꾼다.
+- `robots.txt`, `sitemap.xml`: 검색 엔진에 사이트 주소를 알린다. 주소는 https://mimo1000.com 이다.
+- `404.html`: 없는 주소로 들어왔을 때 나오는 화면. 어느 경로에서든 열리므로 파일 주소를 모두 `/` 로 시작하게 적었다.
+- `index.html` 머리말의 `og:` 줄과 `canonical` 줄은 주소 https://mimo1000.com 을 그대로 적은 것이다. 주소가 바뀌면 같이 바꾼다.
+- 이 파일들은 공개 저장소(studio)의 맨 위에 같이 올려야 동작한다.
+
